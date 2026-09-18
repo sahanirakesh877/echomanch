@@ -1,0 +1,43 @@
+enum PollStatus {
+  ACTIVE
+  CLOSED
+  ARCHIVED
+}
+
+model Poll {
+  id          String       @id @default(cuid())
+  question    String
+  questionNp  String
+  status      PollStatus   @default(ACTIVE)
+  expiresAt   DateTime?
+  options     PollOption[]
+  votes       PollVote[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([status, createdAt(sort: Desc)])
+}
+
+model PollOption {
+  id        String   @id @default(cuid())
+  pollId    String
+  poll      Poll     @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  option    String
+  optionNp  String
+  votes     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([pollId])
+}
+
+/** One vote per poll per voter key (user id or IP hash). */
+model PollVote {
+  id        String   @id @default(cuid())
+  pollId    String
+  poll      Poll     @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  voterKey  String
+  createdAt DateTime @default(now())
+
+  @@unique([pollId, voterKey])
+  @@index([pollId])
+}

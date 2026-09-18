@@ -1,0 +1,34 @@
+enum AdSlot {
+  HEADER_LEADERBOARD
+  SIDEBAR_TOP
+  SIDEBAR_BOTTOM
+  IN_ARTICLE
+  STICKY_FOOTER
+  /** Full-width banner under homepage spotlight heading (~970×90). */
+  HOME_SPOTLIGHT
+}
+
+model Ad {
+  id          String   @id @default(cuid())
+  title       String
+  slot        AdSlot
+  imageUrl    String?
+  targetUrl   String?
+  scriptCode  String?  @db.Text
+  isActive    Boolean  @default(true)
+  /** Sidebar / in-article: show on homepage. */
+  showOnHome     Boolean @default(true)
+  /** Sidebar / in-article: show on article detail pages. */
+  showOnArticle  Boolean @default(true)
+  /** Sidebar: show on category & tag listing pages. */
+  showOnCategory Boolean @default(true)
+  /** Lower numbers show first within the same slot (rotating leaderboard order). */
+  sortOrder   Int      @default(0)
+  clicks      Int      @default(0)
+  impressions Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  analyticsEvents AnalyticsEvent[]
+
+  @@index([slot, isActive, sortOrder])
+}
