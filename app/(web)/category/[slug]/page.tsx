@@ -15,12 +15,14 @@ import {
 import { editionAlternates, pageTitle, requestHost } from "@/lib/seo";
 import { PortalContainer } from "@/components/portal/SectionHeader";
 import { NewsCard } from "@/components/portal/NewsCard";
+import { HomeSpotlightSection } from "@/components/portal/HomeSpotlightSection";
 import { PortalPagination } from "@/components/portal/PortalPagination";
 import {
   CATEGORY_PAGE_SIZE,
   getCachedActiveAds,
   getCachedCategoryArchive,
 } from "@/lib/public-cache";
+import { splitExpandedAndList } from "@/lib/article-display";
 import { ArticleAdSlot } from "@/components/portal/ArticleAdSlot";
 import { PORTAL } from "@/constants/portal";
 import { formatTimeAgo } from "@/lib/nepaliDate";
@@ -123,12 +125,11 @@ export default async function CategoryArchivePage({ params, searchParams }: Cate
   const categoryDescription = resolveCategoryDescription(category, lang);
   const currentPage = pagination.page;
 
-  const lead =
+  // Page 1: first N stories use homeDisplay (spotlight); overflow + later pages = list.
+  const { expanded, list: listArticles } =
     currentPage === 1
-      ? articles.find((a) => a.isFeatured) || articles[0] || null
-      : null;
-  const listArticles =
-    lead != null ? articles.filter((a) => a.id !== lead.id) : articles;
+      ? splitExpandedAndList(articles)
+      : { expanded: [] as typeof articles, list: articles };
 
   const sidebarAds = allAds.filter(
     (a) =>
@@ -251,53 +252,51 @@ export default async function CategoryArchivePage({ params, searchParams }: Cate
             ) : null}
           </header>
 
-          {lead ? (
+          {expanded.length > 0 ? (
             <section className="mb-10">
-              <NewsCard article={lead} lang={lang} variant="lead" badge={categoryName} />
+              <HomeSpotlightSection articles={expanded} lang={lang} />
             </section>
           ) : null}
 
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] lg:gap-12">
             <section className="min-w-0">
-              <div className="mb-4 flex items-center gap-3">
-                <h2
-                  className="shrink-0 text-sm font-extrabold sm:text-base"
-                  style={{ color: PORTAL.brand }}
-                >
-                  {isEnglish ? "Latest" : "ताजा समाचार"}
-                </h2>
-                <div
-                  className="h-px min-w-4 flex-1"
-                  style={{ backgroundColor: PORTAL.accent, opacity: 0.35 }}
-                />
-              </div>
-
-              {listArticles.length > 0 ? (
-                <div>
-                  {listArticles.map((art) => (
-                    <NewsCard
-                      key={art.id}
-                      article={art}
-                      lang={lang}
-                      variant="list"
-                      showAuthor
-                      showExcerpt
+              {listArticles.length > 0 || expanded.length === 0 ? (
+                <>
+                  <div className="mb-4 flex items-center gap-3">
+                    <h2
+                      className="shrink-0 text-sm font-extrabold sm:text-base"
+                      style={{ color: PORTAL.brand }}
+                    >
+                      {isEnglish ? "Latest" : "ताजा समाचार"}
+                    </h2>
+                    <div
+                      className="h-px min-w-4 flex-1"
+                      style={{ backgroundColor: PORTAL.accent, opacity: 0.35 }}
                     />
-                  ))}
-                </div>
-              ) : !lead ? (
-                <p className="border border-dashed border-gray-200 px-4 py-12 text-center text-sm text-gray-500">
-                  {isEnglish
-                    ? "No published articles in this category yet."
-                    : "यस श्रेणीमा हाल कुनै प्रकाशित समाचार उपलब्ध छैन।"}
-                </p>
-              ) : (
-                <p className="py-6 text-sm text-gray-500">
-                  {isEnglish
-                    ? "More stories will appear here soon."
-                    : "थप समाचार चाँडै यहाँ आउनेछन्।"}
-                </p>
-              )}
+                  </div>
+
+                  {listArticles.length > 0 ? (
+                    <div>
+                      {listArticles.map((art) => (
+                        <NewsCard
+                          key={art.id}
+                          article={art}
+                          lang={lang}
+                          variant="list"
+                          showAuthor
+                          showExcerpt
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="border border-dashed border-gray-200 px-4 py-12 text-center text-sm text-gray-500">
+                      {isEnglish
+                        ? "No published articles in this category yet."
+                        : "यस श्रेणीमा हाल कुनै प्रकाशित समाचार उपलब्ध छैन।"}
+                    </p>
+                  )}
+                </>
+              ) : null}
 
               <PortalPagination
                 currentPage={currentPage}

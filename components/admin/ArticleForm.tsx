@@ -893,33 +893,35 @@ export function ArticleForm({ initialData, defaultCategoryId }: ArticleFormProps
               <p className="text-[11px] text-muted-foreground">
                 Uncheck to hide in-article and article sidebar ads for this story only. Home page ads stay as configured.
               </p>
-              {showOnHome ? (
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-                  <span className="text-[11px] font-semibold text-muted-foreground">
-                    Spotlight layout
-                  </span>
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs">
-                    <input
-                      type="radio"
-                      name="homeDisplay"
-                      checked={homeDisplay === "TITLE_ONLY"}
-                      onChange={() => setHomeDisplay("TITLE_ONLY")}
-                      className="accent-[#0C4EA0]"
-                    />
-                    Title only (big title + author/date)
-                  </label>
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs">
-                    <input
-                      type="radio"
-                      name="homeDisplay"
-                      checked={homeDisplay === "TITLE_MEDIA"}
-                      onChange={() => setHomeDisplay("TITLE_MEDIA")}
-                      className="accent-[#0C4EA0]"
-                    />
-                    Title + image + excerpt
-                  </label>
-                </div>
-              ) : null}
+              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+                <span className="text-[11px] font-semibold text-muted-foreground">
+                  Display layout
+                </span>
+                <label className="inline-flex cursor-pointer items-center gap-2 text-xs">
+                  <input
+                    type="radio"
+                    name="homeDisplay"
+                    checked={homeDisplay === "TITLE_ONLY"}
+                    onChange={() => setHomeDisplay("TITLE_ONLY")}
+                    className="accent-[#0C4EA0]"
+                  />
+                  Title only (big title + author/date)
+                </label>
+                <label className="inline-flex cursor-pointer items-center gap-2 text-xs">
+                  <input
+                    type="radio"
+                    name="homeDisplay"
+                    checked={homeDisplay === "TITLE_MEDIA"}
+                    onChange={() => setHomeDisplay("TITLE_MEDIA")}
+                    className="accent-[#0C4EA0]"
+                  />
+                  Title + image + excerpt
+                </label>
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                Same layout on home spotlight and category pages. Only the first 4
+                stories show large; extras automatically fall back to the compact list.
+              </p>
             </div>
           </AdminFormRow>
         </AdminFormSection>

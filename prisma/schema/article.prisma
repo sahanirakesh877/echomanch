@@ -19,7 +19,7 @@ enum LanguageEdition {
   ENGLISH_ONLY
 }
 
-/** Homepage spotlight layout controlled from admin. */
+/** Homepage + category expanded layout controlled from admin. */
 enum HomeDisplayMode {
   TITLE_ONLY
   TITLE_MEDIA
@@ -55,7 +55,7 @@ model Article {
   featuredOrder   Int?
   /** Show in homepage spotlight (big title feed). */
   showOnHome      Boolean         @default(false)
-  /** TITLE_ONLY = title + author/date; TITLE_MEDIA = + image + excerpt. */
+  /** TITLE_ONLY = title + author/date; TITLE_MEDIA = + image + excerpt. Used on home + category (first 4 expanded; rest list). */
   homeDisplay     HomeDisplayMode @default(TITLE_ONLY)
   homeOrder       Int?
   isBreaking      Boolean         @default(false)

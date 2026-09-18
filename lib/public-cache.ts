@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import type { LanguageEditionType } from "@/lib/language";
 import { languageEditionWhere, resolveArticleTitle } from "@/lib/language";
 import { AU_STATE_CODES, AU_TERRITORY_CODES } from "@/constants/australia-regions";
+import { MAX_EXPANDED_STORIES } from "@/lib/article-display";
 
 export const CACHE_TAGS = {
   categories: "categories",
@@ -90,7 +91,7 @@ async function loadHomePayload(lang: LanguageEditionType) {
       },
       select: homeArticleSelect,
       orderBy: [{ homeOrder: "asc" }, { publishedAt: "desc" }],
-      take: 10,
+      take: MAX_EXPANDED_STORIES,
     }),
     prisma.article.findMany({
       where: {
@@ -410,6 +411,7 @@ const categoryArchiveArticleSelect = {
   publishedAt: true,
   views: true,
   isFeatured: true,
+  homeDisplay: true,
   author: { select: { name: true, image: true } },
 } satisfies Prisma.ArticleSelect;
 
@@ -485,7 +487,7 @@ export function getCachedCategoryArchive(
         },
       };
     },
-    [`public-category-archive-v1-${slug}-${lang}-p${safePage}`],
+    [`public-category-archive-v2-${slug}-${lang}-p${safePage}`],
     { revalidate: 60, tags: [CACHE_TAGS.articles, CACHE_TAGS.categories] }
   )();
 }

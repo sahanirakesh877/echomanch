@@ -56,15 +56,23 @@ type DrawerLink = {
 
 const CATEGORY_META: Record<string, { icon: LucideIcon; color: string }> = {
   politics: { icon: Landmark, color: "#0D9488" },
+  "economy-business": { icon: Briefcase, color: "#7C3AED" },
   economy: { icon: Briefcase, color: "#7C3AED" },
   society: { icon: Users, color: "#2563EB" },
+  national: { icon: Landmark, color: "#0F766E" },
   sports: { icon: Trophy, color: "#65A30D" },
   entertainment: { icon: Film, color: "#6D28D9" },
   opinion: { icon: MessageCircle, color: "#0891B2" },
+  "technology-science": { icon: Globe2, color: "#0284C7" },
   technology: { icon: Globe2, color: "#0284C7" },
   world: { icon: Globe2, color: "#0369A1" },
-  lifestyle: { icon: Leaf, color: "#16A34A" },
+  "health-lifestyle": { icon: HeartPulse, color: "#DC2626" },
   health: { icon: HeartPulse, color: "#DC2626" },
+  lifestyle: { icon: Leaf, color: "#16A34A" },
+  education: { icon: Sparkles, color: "#CA8A04" },
+  "tourism-agriculture": { icon: Leaf, color: "#15803D" },
+  tourism: { icon: MapPinned, color: "#0EA5E9" },
+  agriculture: { icon: Leaf, color: "#15803D" },
 };
 
 function metaForSlug(slug: string): { icon: LucideIcon; color: string } {

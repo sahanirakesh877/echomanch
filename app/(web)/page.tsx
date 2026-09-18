@@ -21,6 +21,7 @@ import { OpinionSection } from "@/components/portal/OpinionSection";
 import { LatestNewsSection } from "@/components/portal/LatestNewsSection";
 import { HomeSpotlightSection } from "@/components/portal/HomeSpotlightSection";
 import { PortalContainer, SectionHeader } from "@/components/portal/SectionHeader";
+import { splitExpandedAndList } from "@/lib/article-display";
 import {
   getCachedActiveAds,
   getCachedEpapers,
@@ -163,7 +164,7 @@ export default async function WebHome({ searchParams }: WebHomeProps) {
 
   const {
     publishedArticles,
-    homeSpotlightArticles,
+    homeSpotlightArticles: homeSpotlightRaw,
     opinionArticles,
     economyArticles,
     sportsArticles,
@@ -172,6 +173,8 @@ export default async function WebHome({ searchParams }: WebHomeProps) {
     auStateArticles,
     auTerritoryArticles,
   } = home;
+
+  const { expanded: homeSpotlightArticles } = splitExpandedAndList(homeSpotlightRaw);
 
   const sidebarAdsTop = activeAds
     .filter((a) => a.slot === "SIDEBAR_TOP" && a.isActive !== false && adMatchesSurface(a, "home"))

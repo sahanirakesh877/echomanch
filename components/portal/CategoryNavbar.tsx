@@ -143,7 +143,7 @@ export function CategoryNavbar({ categories = [] }: CategoryNavbarProps) {
   };
 
   const itemClass = (active: boolean) =>
-    `inline-flex h-12 items-center justify-center gap-1.5 whitespace-nowrap px-3.5 text-[18px] font-bold leading-[1.45] ${
+    `inline-flex h-[3.25rem] items-center justify-center gap-1.5 whitespace-nowrap px-3 text-[17px] font-bold leading-[1.45] lg:px-3.5 lg:text-[18px] xl:px-4 xl:text-[19px] ${
       active ? "text-white" : "text-white/95 hover:bg-black/10"
     }`;
 
@@ -157,15 +157,15 @@ export function CategoryNavbar({ categories = [] }: CategoryNavbarProps) {
         className="relative sticky top-0 z-40 hidden w-full select-none font-khand-nav text-white md:block"
         style={{ backgroundColor: PORTAL.brand }}
       >
-        <div className={`${PORTAL.container} flex min-h-12 items-center justify-between gap-2`}>
-          <div className="flex min-h-12 min-w-0 flex-1 items-center">
+        <div className={`${PORTAL.container} flex min-h-[3.25rem] items-center justify-between gap-2`}>
+          <div className="flex min-h-[3.25rem] min-w-0 flex-1 flex-wrap items-center">
             <div className="relative z-50 shrink-0">
               <Link
                 href={`/${langQuery}`}
                 className={itemClass(pathname === "/")}
                 style={activeStyle(pathname === "/")}
               >
-                <Home className="h-5 w-5 shrink-0" />
+                <Home className="h-5 w-5 shrink-0 lg:h-[1.35rem] lg:w-[1.35rem]" />
                 <span className="inline-flex items-center leading-[1.45]">
                   {isEnglish ? "Home" : "गृह"}
                 </span>
@@ -184,7 +184,7 @@ export function CategoryNavbar({ categories = [] }: CategoryNavbarProps) {
               ) : null}
             </div>
 
-            <div className="flex min-h-12 min-w-0 flex-1 items-center overflow-x-auto scrollbar-none">
+            <div className="flex min-h-[3.25rem] min-w-0 flex-1 flex-wrap items-center">
               {categories.map((cat) => {
                 const label = isEnglish
                   ? cat.name || cat.nameNp || cat.displayName
@@ -204,8 +204,8 @@ export function CategoryNavbar({ categories = [] }: CategoryNavbarProps) {
             </div>
           </div>
 
-          <div className="ml-auto flex h-12 shrink-0 items-center gap-0.5">
-            <div ref={searchWrapRef} className="relative flex h-12 items-center">
+          <div className="ml-auto flex h-[3.25rem] shrink-0 items-center gap-0.5">
+            <div ref={searchWrapRef} className="relative flex h-[3.25rem] items-center">
               {searchOpen ? (
                 <form
                   onSubmit={handleSearch}
@@ -243,7 +243,7 @@ export function CategoryNavbar({ categories = [] }: CategoryNavbarProps) {
                   aria-label={isEnglish ? "Search" : "खोज"}
                   title={isEnglish ? "Search" : "खोज"}
                 >
-                  <Search className="h-3.5 w-3.5" />
+                  <Search className="h-4 w-4" />
                 </button>
               )}
             </div>
