@@ -196,8 +196,11 @@ export default async function CategoryArchivePage({ params, searchParams }: Cate
       />
 
       <main className="w-full bg-white pb-16 text-gray-900">
-        <PortalContainer className="py-8 sm:py-10">
-          <nav className="mb-8 flex flex-wrap items-center gap-1.5 text-[12px] text-gray-400">
+        <PortalContainer className="py-3 sm:py-4">
+          <nav
+            aria-label={isEnglish ? "Breadcrumb" : "ब्रेडक्रम्ब"}
+            className="mb-3 flex flex-wrap items-center gap-1 text-[13px] text-gray-500 sm:mb-4"
+          >
             <Link
               href={homeHref}
               className="transition-colors hover:underline"
@@ -205,55 +208,22 @@ export default async function CategoryArchivePage({ params, searchParams }: Cate
             >
               {isEnglish ? "Home" : "गृह"}
             </Link>
-            <span aria-hidden className="text-gray-300">
-              /
-            </span>
-            <span className="font-medium" style={{ color: PORTAL.ink }}>
+            <span aria-hidden>/</span>
+            <h1 className="m-0 text-[13px] font-semibold" style={{ color: PORTAL.ink }}>
               {categoryName}
-            </span>
+            </h1>
             {currentPage > 1 ? (
               <>
-                <span aria-hidden className="text-gray-300">
-                  /
-                </span>
-                <span className="text-gray-500">
+                <span aria-hidden>/</span>
+                <span>
                   {isEnglish ? `Page ${currentPage}` : `पृष्ठ ${currentPage}`}
                 </span>
               </>
             ) : null}
           </nav>
 
-          <header className="mb-8 max-w-3xl">
-            <h1
-              className="text-3xl font-extrabold tracking-tight sm:text-4xl"
-              style={{ color: PORTAL.brand }}
-            >
-              {categoryName}
-            </h1>
-            {categoryDescription ? (
-              <p className="mt-3 text-sm leading-relaxed text-gray-600 sm:text-base">
-                {categoryDescription}
-              </p>
-            ) : null}
-            {pagination.total > 0 ? (
-              <p className="mt-2 text-xs text-gray-500">
-                {pagination.total.toLocaleString()}{" "}
-                {isEnglish
-                  ? pagination.total === 1
-                    ? "story"
-                    : "stories"
-                  : "समाचार"}
-                {pagination.totalPages > 1
-                  ? isEnglish
-                    ? ` · page ${currentPage} of ${pagination.totalPages}`
-                    : ` · पृष्ठ ${currentPage} / ${pagination.totalPages}`
-                  : ""}
-              </p>
-            ) : null}
-          </header>
-
           {expanded.length > 0 ? (
-            <section className="mb-10">
+            <section className="mb-8">
               <HomeSpotlightSection articles={expanded} lang={lang} />
             </section>
           ) : null}
