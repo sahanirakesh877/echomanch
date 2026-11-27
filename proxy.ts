@@ -1,6 +1,10 @@
 import { getToken } from "next-auth/jwt";
 import { NextRequest, NextResponse } from "next/server";
 import { Role } from "@prisma/client";
+import {
+  nextAuthSessionCookieName,
+  nextAuthUseSecureCookies,
+} from "@/lib/auth-cookies";
 import { resolveLanguageFromRequest } from "@/lib/language";
 import { SITE_LANG_HEADER } from "@/lib/seo";
 import { resolvePublicRedirect } from "@/lib/redirects";
@@ -71,6 +75,9 @@ export async function proxy(request: NextRequest) {
   const token = await getToken({
     req: request,
     secret: process.env.NEXTAUTH_SECRET,
+    // Must match cookies.sessionToken in lib/auth.ts
+    cookieName: nextAuthSessionCookieName(),
+    secureCookie: nextAuthUseSecureCookies(),
   });
 
   const role = token?.role as Role | undefined;

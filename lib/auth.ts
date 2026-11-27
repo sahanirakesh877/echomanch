@@ -6,6 +6,11 @@ import { prisma } from "@/lib/prisma";
 import { Role } from "@prisma/client";
 import { checkRateLimit, getClientIpFromHeaders } from "@/lib/rate-limit";
 
+import {
+  nextAuthSessionCookieName,
+  nextAuthUseSecureCookies,
+} from "@/lib/auth-cookies";
+
 /** Re-check role / sessionVersion from DB (was 60s — too long after demotion). */
 const JWT_REFRESH_MS = 30_000;
 
@@ -214,15 +219,12 @@ export const authOptions: NextAuthOptions = {
   },
   cookies: {
     sessionToken: {
-      name:
-        process.env.NODE_ENV === "production"
-          ? `__Secure-next-auth.session-token`
-          : `next-auth.session-token`,
+      name: nextAuthSessionCookieName(),
       options: {
         httpOnly: true,
         sameSite: "lax",
         path: "/",
-        secure: process.env.NODE_ENV === "production",
+        secure: nextAuthUseSecureCookies(),
       },
     },
   },

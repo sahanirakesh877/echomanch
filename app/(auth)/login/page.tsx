@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from "react";
 import { signIn, signOut, getSession } from "next-auth/react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Role } from "@prisma/client";
@@ -17,17 +17,16 @@ function safeCallbackPath(raw: string | null): string | null {
   return raw;
 }
 
-async function waitForSession(retries = 5) {
+async function waitForSession(retries = 8) {
   for (let i = 0; i < retries; i++) {
     const session = await getSession();
     if (session?.user?.id) return session;
-    await new Promise((r) => setTimeout(r, 100));
+    await new Promise((r) => setTimeout(r, 150));
   }
   return getSession();
 }
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -71,8 +70,8 @@ function LoginForm() {
 
       if (session?.user?.mustChangePassword) {
         toast.message("Please set your own password and update your profile.");
-        router.replace("/admin/account/profile?forcePassword=1");
-        router.refresh();
+        // Hard navigation so the session cookie is present for proxy/middleware.
+        window.location.assign("/admin/account/profile?forcePassword=1");
         return;
       }
 
@@ -81,8 +80,8 @@ function LoginForm() {
           ? callbackPath
           : "/admin";
 
-      router.replace(nextPath);
-      router.refresh();
+      // Soft router.replace often races the session cookie on Vercel; full reload is reliable.
+      window.location.assign(nextPath);
     } catch {
       const err = MESSAGES.SYSTEM.SERVER_ERROR;
       setError(err);
