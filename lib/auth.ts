@@ -172,7 +172,18 @@ export const authOptions: NextAuthOptions = {
         return token;
       } catch (err) {
         console.error("[auth] jwt role refresh failed", err instanceof Error ? err.message : err);
-        // Fail closed for privileged sessions if we cannot re-validate.
+        // Transient DB/pool errors: keep the existing JWT briefly so login is not wiped on Vercel.
+        const msg = err instanceof Error ? err.message : String(err);
+        if (
+          msg.includes("Timed out fetching a new connection") ||
+          msg.includes("too many connections") ||
+          msg.includes("P2024") ||
+          msg.includes("P2037") ||
+          msg.includes("Can't reach database")
+        ) {
+          return token;
+        }
+        // Fail closed for unexpected validation failures.
         return {
           ...token,
           id: undefined,
