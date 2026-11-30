@@ -754,7 +754,13 @@ export function ArticleForm({ initialData, defaultCategoryId }: ArticleFormProps
             <select
               id="format"
               value={type}
-              onChange={(e) => setType(e.target.value as ArticleType)}
+              onChange={(e) => {
+                const next = e.target.value as ArticleType;
+                setType(next);
+                // Breaking format drives the homepage ticker flag
+                if (next === ArticleType.BREAKING) setIsBreaking(true);
+                else if (type === ArticleType.BREAKING) setIsBreaking(false);
+              }}
               className={`${adminSelect} w-full max-w-sm`}
             >
               {FORMAT_OPTIONS.map((option) => (
@@ -866,7 +872,12 @@ export function ArticleForm({ initialData, defaultCategoryId }: ArticleFormProps
                   <input
                     type="checkbox"
                     checked={isBreaking}
-                    onChange={(e) => setIsBreaking(e.target.checked)}
+                    onChange={(e) => {
+                      const on = e.target.checked;
+                      setIsBreaking(on);
+                      if (on) setType(ArticleType.BREAKING);
+                      else if (type === ArticleType.BREAKING) setType(ArticleType.STANDARD);
+                    }}
                     className="h-4 w-4 rounded-sm border-border accent-[#C3272E]"
                   />
                   Add to breaking ticker

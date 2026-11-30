@@ -30,7 +30,8 @@ export function invalidatePublicArticles() {
   invalidatePublicBreaking();
 }
 
-/** Galleries, reels/videos, and e-paper are cached under the home tag. */
+/** Galleries, reels/videos, and e-paper — bust home + galleries caches. */
 export function invalidatePublicMedia() {
   invalidatePublicHome();
+  revalidateTag(CACHE_TAGS.galleries, CACHE_PROFILE);
 }

@@ -4,6 +4,6 @@ import { defineConfig } from "prisma/config";
 export default defineConfig({
   schema: path.join("prisma", "schema"),
   migrations: {
-    seed: "tsx prisma/seed.ts",
+    seed: "tsx prisma/seed-rbac.ts",
   },
 });

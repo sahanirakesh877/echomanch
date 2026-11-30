@@ -32,7 +32,8 @@ export function PhotoFeatureSection({
   const isEnglish = lang === "en";
   const langQ = isEnglish ? "?lang=en" : "";
 
-  if (galleries.length === 0) return null;
+  const visible = galleries.slice(0, 4);
+  if (visible.length === 0) return null;
 
   return (
     <section className={showHeader ? "py-2" : undefined}>
@@ -45,7 +46,7 @@ export function PhotoFeatureSection({
       ) : null}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {galleries.map((gallery) => {
+        {visible.map((gallery) => {
           const title =
             isEnglish
               ? gallery.title || gallery.titleNp || ""

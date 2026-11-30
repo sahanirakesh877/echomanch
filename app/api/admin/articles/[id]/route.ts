@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { ArticleStatus, Role } from "@prisma/client";
+import { ArticleStatus, ArticleType, Role } from "@prisma/client";
 import { apiSuccess, apiError, handleServerError } from "@/lib/api-response";
 import { requirePermission } from "@/lib/admin-auth";
 import { validateArticleUpdate } from "@/lib/validations/article";
@@ -90,8 +90,18 @@ export async function PATCH(
     const statusDenied = await assertArticleStatusPermission(session.user.role, newStatus);
     if (statusDenied) return statusDenied;
 
-    const breakingValue = data.isBreaking ?? existingArticle.isBreaking;
-    const breakingDenied = await assertBreakingPermission(session.user.role, breakingValue);
+    const nextType = data.type ?? existingArticle.type;
+    const breakingValue =
+      data.isBreaking ??
+      (data.type === ArticleType.BREAKING ? true : existingArticle.isBreaking);
+    const syncedBreaking =
+      Boolean(breakingValue) || nextType === ArticleType.BREAKING;
+    const syncedType = syncedBreaking
+      ? ArticleType.BREAKING
+      : nextType === ArticleType.BREAKING
+        ? ArticleType.STANDARD
+        : nextType;
+    const breakingDenied = await assertBreakingPermission(session.user.role, syncedBreaking);
     if (breakingDenied) return breakingDenied;
 
     const featuredValue = data.isFeatured ?? existingArticle.isFeatured;
@@ -150,10 +160,12 @@ export async function PATCH(
         ...(data.coverImage !== undefined && { coverImage: data.coverImage }),
         ...(data.caption !== undefined && { caption: data.caption }),
         status: newStatus,
-        ...(data.type && { type: data.type }),
+        ...((data.type !== undefined || data.isBreaking !== undefined) && {
+          type: syncedType,
+          isBreaking: syncedBreaking,
+        }),
         ...(data.languageEdition && { languageEdition: data.languageEdition }),
         ...(data.isFeatured !== undefined && { isFeatured: data.isFeatured }),
-        ...(data.isBreaking !== undefined && { isBreaking: data.isBreaking }),
         ...(data.showOnHome !== undefined && { showOnHome: data.showOnHome }),
         ...(data.showAds !== undefined && { showAds: data.showAds }),
         ...(data.homeDisplay !== undefined && { homeDisplay: data.homeDisplay }),

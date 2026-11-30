@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Zap } from "lucide-react";
@@ -19,7 +19,7 @@ type RatesBreakingBarProps = {
   lang?: LanguageEditionType;
 };
 
-/** Breaking ticker: marquee scroll; arrows restart from prev/next story. */
+/** Breaking ticker: pixel-step scroll (no CSS transform blur); arrows restart from prev/next. */
 export function RatesBreakingBar({ items = [], lang }: RatesBreakingBarProps) {
   const searchParams = useSearchParams();
   const langParam = searchParams.get("lang");
@@ -30,13 +30,16 @@ export function RatesBreakingBar({ items = [], lang }: RatesBreakingBarProps) {
         (typeof window !== "undefined" && isEnglishHostname(window.location.hostname))));
   const langQ = isEnglish ? "?lang=en" : "";
 
-  // Always follow latest server items (do not freeze first paint in useState).
   const breaking = items;
 
   const [startIndex, setStartIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  /** Bumps so arrow clicks remount the marquee even if index wraps. */
   const [tickKey, setTickKey] = useState(0);
+
+  const trackRef = useRef<HTMLDivElement>(null);
+  const offsetRef = useRef(0);
+  const pausedRef = useRef(false);
+  const rafRef = useRef<number | null>(null);
 
   const ordered = useMemo(() => {
     if (breaking.length === 0) return [];
@@ -44,7 +47,43 @@ export function RatesBreakingBar({ items = [], lang }: RatesBreakingBarProps) {
     return [...breaking.slice(safeIndex), ...breaking.slice(0, safeIndex)];
   }, [breaking, startIndex]);
 
-  const durationSec = Math.max(18, ordered.length * 8);
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
+
+  // Integer-pixel scroll — avoids subpixel CSS transform softening of text.
+  useEffect(() => {
+    if (breaking.length <= 1) return;
+    const el = trackRef.current;
+    if (!el) return;
+
+    offsetRef.current = 0;
+    el.style.transform = "translateX(0px)";
+
+    let last = performance.now();
+    const pxPerSec = 42;
+
+    const tick = (now: number) => {
+      const dt = Math.min(48, now - last);
+      last = now;
+
+      if (!pausedRef.current) {
+        const half = el.scrollWidth / 2;
+        if (half > 0) {
+          offsetRef.current += (pxPerSec * dt) / 1000;
+          if (offsetRef.current >= half) offsetRef.current -= half;
+          el.style.transform = `translateX(-${Math.round(offsetRef.current)}px)`;
+        }
+      }
+
+      rafRef.current = requestAnimationFrame(tick);
+    };
+
+    rafRef.current = requestAnimationFrame(tick);
+    return () => {
+      if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
+    };
+  }, [breaking.length, ordered, tickKey]);
 
   const goPrev = () => {
     if (breaking.length <= 1) return;
@@ -114,14 +153,7 @@ export function RatesBreakingBar({ items = [], lang }: RatesBreakingBarProps) {
               <span className="truncate">{breaking[0].title}</span>
             </Link>
           ) : (
-            <div
-              key={tickKey}
-              className="portal-breaking-marquee flex w-max items-center"
-              style={{
-                ["--marquee-duration" as string]: `${durationSec}s`,
-                animationPlayState: paused ? "paused" : "running",
-              }}
-            >
+            <div key={tickKey} ref={trackRef} className="flex w-max items-center">
               {track}
             </div>
           )}

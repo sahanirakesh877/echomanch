@@ -260,10 +260,13 @@ export async function POST(request: NextRequest) {
         coverImage: data.coverImage ?? null,
         caption: data.caption ?? null,
         status: articleStatus,
-        type: data.type!,
+        type:
+          Boolean(data.isBreaking) || data.type === ArticleType.BREAKING
+            ? ArticleType.BREAKING
+            : data.type!,
         languageEdition: data.languageEdition!,
         isFeatured: Boolean(data.isFeatured),
-        isBreaking: Boolean(data.isBreaking),
+        isBreaking: Boolean(data.isBreaking) || data.type === ArticleType.BREAKING,
         showOnHome: Boolean(data.showOnHome),
         showAds: data.showAds !== false,
         homeDisplay: data.homeDisplay ?? "TITLE_ONLY",

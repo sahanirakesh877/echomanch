@@ -298,14 +298,14 @@ export default async function WebHome({ searchParams }: WebHomeProps) {
         <CategoryGridSection
           title="Economy & Business"
           titleNp="अर्थ–व्यापार"
-          categorySlug="economy-business"
+          categorySlug={economyArticles[0]?.category?.slug || "economy"}
           articles={economyArticles}
           lang={lang}
         />
         <CategoryGridSection
           title="Sports & Entertainment"
           titleNp="खेलकुद र मनोरञ्जन"
-          categorySlug="sports"
+          categorySlug={sportsArticles[0]?.category?.slug || "sports"}
           articles={sportsArticles}
           lang={lang}
         />

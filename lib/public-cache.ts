@@ -14,7 +14,24 @@ export const CACHE_TAGS = {
   settings: "settings",
   home: "home",
   articles: "articles",
+  galleries: "galleries",
 } as const;
+
+/** Homepage फोटो फिचर card count */
+export const HOME_GALLERIES_LIMIT = 4;
+/** /galleries index page size */
+export const GALLERIES_PAGE_SIZE = 9;
+
+const galleryListSelect = {
+  id: true,
+  title: true,
+  titleNp: true,
+  slug: true,
+  description: true,
+  coverUrl: true,
+  createdAt: true,
+  _count: { select: { items: true } },
+} satisfies Prisma.GallerySelect;
 
 const homeArticleSelect = {
   id: true,
@@ -313,7 +330,7 @@ export function getCachedBreaking(lang: LanguageEditionType) {
         })
         .filter((item): item is { id: string; title: string; slug: string } => item != null);
     },
-    [`public-breaking-${lang}-v2`],
+    [`public-breaking-${lang}-v3`],
     { revalidate: 60, tags: [CACHE_TAGS.breaking] }
   )();
 }
@@ -338,22 +355,45 @@ export const getCachedGalleriesHome = unstable_cache(
   async () =>
     prisma.gallery.findMany({
       where: { isPublished: true },
-      select: {
-        id: true,
-        title: true,
-        titleNp: true,
-        slug: true,
-        description: true,
-        coverUrl: true,
-        createdAt: true,
-        _count: { select: { items: true } },
-      },
+      select: galleryListSelect,
       orderBy: { createdAt: "desc" },
-      take: 4,
+      take: HOME_GALLERIES_LIMIT,
     }),
   ["public-galleries-home"],
-  { revalidate: 180, tags: [CACHE_TAGS.home] }
+  { revalidate: 180, tags: [CACHE_TAGS.home, CACHE_TAGS.galleries] }
 );
+
+/** Paginated published galleries for /galleries — lean select, no item joins. */
+export async function getCachedGalleriesPage(page = 1, limit = GALLERIES_PAGE_SIZE) {
+  const safePage = Math.max(1, page);
+  const safeLimit = Math.min(48, Math.max(1, limit));
+  const skip = (safePage - 1) * safeLimit;
+
+  return unstable_cache(
+    async () => {
+      const where = { isPublished: true } as const;
+      const [items, total] = await Promise.all([
+        prisma.gallery.findMany({
+          where,
+          select: galleryListSelect,
+          orderBy: { createdAt: "desc" },
+          skip,
+          take: safeLimit,
+        }),
+        prisma.gallery.count({ where }),
+      ]);
+      return {
+        items,
+        total,
+        page: safePage,
+        limit: safeLimit,
+        totalPages: Math.max(1, Math.ceil(total / safeLimit)),
+      };
+    },
+    ["public-galleries-page", String(safePage), String(safeLimit)],
+    { revalidate: 120, tags: [CACHE_TAGS.galleries, CACHE_TAGS.home] }
+  )();
+}
 
 export const getCachedReels = unstable_cache(
   async () => {

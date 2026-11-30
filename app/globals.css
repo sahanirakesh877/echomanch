@@ -137,19 +137,6 @@
     }
 }
 
-@keyframes portal-marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.portal-breaking-marquee {
-  animation: portal-marquee var(--marquee-duration, 24s) linear infinite;
-}
-
 /* Homepage / portal section titles — shared size for all home sections */
 .portal-section-title {
   font-size: 1.875rem; /* 30px */

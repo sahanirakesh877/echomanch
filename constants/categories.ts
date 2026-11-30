@@ -1,6 +1,5 @@
 /**
  * Canonical public categories for Echo Manch (exactly 12).
- * Used by merge script + seed-dev.
  */
 export type CanonicalCategory = {
   name: string;

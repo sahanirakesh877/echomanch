@@ -1,19 +1,11 @@
 # Database Backup & Recovery
 
-Echo Manch uses **Neon PostgreSQL**. Backups are managed in the Neon console.
+Echo Manch uses **PostgreSQL** (Prisma Postgres in production; Neon may still be used in some environments).
 
-## Neon automated backups
+## Automated backups
 
-- **Free plan:** Limited history (point-in-time recovery may not be available).
-- **Paid plans:** Automated backups + PITR (point-in-time restore).
-
-Enable and verify backups in [Neon Console](https://console.neon.tech) → your project → **Backups**.
-
-## Before production launch
-
-1. Confirm your Neon plan includes backups for your RPO needs.
-2. Run a **test restore** to a branch (Neon → Branches → Create branch from restore point).
-3. Document who on your team can access the Neon console.
+- Confirm your host’s backup / PITR options match your RPO needs.
+- Run a **test restore** periodically before relying on backups in an incident.
 
 ## Manual export (optional)
 
@@ -44,6 +36,6 @@ pnpm db:search-indexes
 
 If `.env` was ever committed to git:
 
-1. Rotate `DATABASE_URL` password in Neon.
+1. Rotate `DATABASE_URL` password.
 2. Regenerate `NEXTAUTH_SECRET`, `RESEND_API_KEY`, Cloudinary keys.
 3. Update all values in Vercel/hosting env settings.
