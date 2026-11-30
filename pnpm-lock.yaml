@@ -23,6 +23,9 @@ importers:
       '@prisma/client':
         specifier: ^6.19.3
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+      '@remotemerge/nepali-date-converter':
+        specifier: ^1.2.7
+        version: 1.2.7
       '@tanstack/react-query':
         specifier: ^5.101.4
         version: 5.101.4(react@19.2.8)
@@ -955,6 +958,10 @@ packages:
 
   '@prisma/get-platform@6.19.3':
     resolution: {integrity: sha512-xFj1VcJ1N3MKooOQAGO0W5tsd0W2QzIvW7DD7c/8H14Zmp4jseeWAITm+w2LLoLrlhoHdPPh0NMZ8mfL6puoHA==}
+
+  '@remotemerge/nepali-date-converter@1.2.7':
+    resolution: {integrity: sha512-3tPcr9i7XEuJChchtcP/l89RuOpMzAeeJbHqxH4crbjWi69KFKPnrLjmTI2aeAPVNU56mLsPR5HY2dejsz9haQ==}
+    engines: {node: '>=18.12.0'}
 
   '@rolldown/binding-android-arm-eabi@1.2.6':
     resolution: {integrity: sha512-b+jTcARdTiFLI6jB4a5XjTm0RWd6KcRfQj/I2356fxUZemiho9zQLxo0RtCuMDAyKcLo6cEltkgbQp6d1+sjjQ==}
@@ -5159,6 +5166,8 @@ snapshots:
   '@prisma/get-platform@6.19.3':
     dependencies:
       '@prisma/debug': 6.19.3
+
+  '@remotemerge/nepali-date-converter@1.2.7': {}
 
   '@rolldown/binding-android-arm-eabi@1.2.6':
     optional: true

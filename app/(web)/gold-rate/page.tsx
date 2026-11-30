@@ -11,35 +11,60 @@ type RateRow = {
   nameNp: string;
   purity: string;
   rate: string;
+  per10g?: string | null;
 };
 
 export default function GoldRatePage() {
-  const [goldFine, setGoldFine] = useState("१,६०,५००");
-  const [goldTejabi, setGoldTejabi] = useState("१,५९,८००");
-  const [silver, setSilver] = useState("१,९५०");
-  const [nepaliDateStr] = useState(() => getFormattedNepaliDate());
+  const [goldFine, setGoldFine] = useState("—");
+  const [goldTejabi, setGoldTejabi] = useState("—");
+  const [silver, setSilver] = useState("—");
+  const [finePer10g, setFinePer10g] = useState<string | null>(null);
+  const [silverPer10g, setSilverPer10g] = useState<string | null>(null);
+  const [rateDate, setRateDate] = useState<string | null>(null);
+  const [source, setSource] = useState<string | null>(null);
+  const [live, setLive] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [nepaliDateStr] = useState(() => getFormattedNepaliDate());
 
   useEffect(() => {
-    fetch("/api/utilities")
-      .then((res) => res.json())
-      .then((json) => {
-        if (json.success && json.data?.gold) {
-          if (json.data.gold.fine) setGoldFine(json.data.gold.fine);
-          if (json.data.gold.tejabi) setGoldTejabi(json.data.gold.tejabi);
-          if (json.data.gold.silver) setSilver(json.data.gold.silver);
-        }
-      })
-      .catch(() => {})
-      .finally(() => setLoaded(true));
+    let cancelled = false;
+
+    async function load() {
+      try {
+        const res = await fetch("/api/utilities", { cache: "no-store" });
+        const json = await res.json();
+        if (cancelled || !json.success || !json.data?.gold) return;
+        const g = json.data.gold;
+        if (g.fine) setGoldFine(g.fine);
+        if (g.tejabi) setGoldTejabi(g.tejabi);
+        if (g.silver) setSilver(g.silver);
+        setFinePer10g(g.finePer10g ?? null);
+        setSilverPer10g(g.silverPer10g ?? null);
+        setRateDate(g.rateDate ?? null);
+        setSource(g.source ?? null);
+        setLive(Boolean(g.live));
+      } catch {
+        /* keep placeholders */
+      } finally {
+        if (!cancelled) setLoaded(true);
+      }
+    }
+
+    void load();
+    const id = window.setInterval(load, 30 * 60 * 1000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
   }, []);
 
   const rows: RateRow[] = [
     {
       key: "fine",
       nameNp: "छापावाल सुन",
-      purity: "२४ क्यारेट",
+      purity: "२४ क्यारेट · ९९९९",
       rate: goldFine,
+      per10g: finePer10g,
     },
     {
       key: "tejabi",
@@ -50,8 +75,9 @@ export default function GoldRatePage() {
     {
       key: "silver",
       nameNp: "चाँदी",
-      purity: "शुद्ध",
+      purity: "असली",
       rate: silver,
+      per10g: silverPer10g,
     },
   ];
 
@@ -78,7 +104,9 @@ export default function GoldRatePage() {
             सुन चाँदी दर
           </h1>
           <p className="mt-2 text-sm text-gray-600">
-            आजको प्रति तोला बजार भाउ · {nepaliDateStr}
+            प्रति तोला बजार भाउ · {nepaliDateStr}
+            {rateDate ? ` · प्रकाशित ${rateDate}` : null}
+            {live ? " · प्रत्यक्ष" : null}
           </p>
         </header>
 
@@ -113,13 +141,18 @@ export default function GoldRatePage() {
                     <p className="font-bold" style={{ color: PORTAL.ink }}>
                       {row.nameNp}
                     </p>
+                    {row.per10g ? (
+                      <p className="mt-0.5 text-[12px] text-gray-400">
+                        १० ग्राम · रु. {row.per10g}
+                      </p>
+                    ) : null}
                   </td>
                   <td className="py-4 pr-4 align-top text-gray-600">{row.purity}</td>
                   <td
                     className="py-4 text-right align-top text-lg font-extrabold tabular-nums sm:text-xl"
                     style={{ color: PORTAL.brand }}
                   >
-                    {loaded || row.rate ? row.rate : "—"}
+                    {loaded || row.rate !== "—" ? row.rate : "…"}
                   </td>
                 </tr>
               ))}
@@ -128,8 +161,21 @@ export default function GoldRatePage() {
         </div>
 
         <p className="mt-8 max-w-2xl text-[12px] leading-relaxed text-gray-400">
-          दररेट प्रति तोला (लगभग ११.६६४ ग्राम) मा प्रकाशित छ। बजार अनुसार दर फेरबदल हुन
-          सक्छ।
+          स्रोत:{" "}
+          {source?.includes("fenegosida") ? (
+            <a
+              href="https://fenegosida.org/"
+              className="underline-offset-2 hover:underline"
+              target="_blank"
+              rel="noreferrer"
+            >
+              नेपाल सुनचाँदी व्यवसायी महासंघ (FENEGOSIDA)
+            </a>
+          ) : (
+            source || "बजार"
+          )}
+          {source?.includes("ashesh") ? " · तेजाबी: ashesh.com.np" : null}
+          । १ तोला ≈ ११.६६४ ग्राम। बजार अनुसार दर फेरबदल हुन सक्छ।
         </p>
 
         <div className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-sm">

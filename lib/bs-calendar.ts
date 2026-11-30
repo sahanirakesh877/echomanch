@@ -1,11 +1,11 @@
 /**
- * Accurate Bikram Sambat ↔ Gregorian conversion.
- * Epoch: BS 2000 Baishakh 1 = AD 1943-04-14 (UTC day arithmetic).
- * Range: BS 2000–2090.
+ * Bikram Sambat ↔ Gregorian conversion via @remotemerge/nepali-date-converter
+ * (timezone-independent lookup table, BS 1975–2099).
  */
-import { BS_END_YEAR, BS_MONTH_DAYS, BS_START_YEAR } from "./bs-calendar-data";
+import DateConverter from "@remotemerge/nepali-date-converter";
 
-export { BS_END_YEAR, BS_START_YEAR };
+export const BS_START_YEAR = 1975 as const;
+export const BS_END_YEAR = 2099 as const;
 
 export interface BSDateParts {
   year: number;
@@ -87,67 +87,12 @@ const WEEKDAYS_EN = [
   "Saturday",
 ] as const;
 
-/** AD epoch day corresponding to BS day-index 0 (day before BS 2000-01-01). */
-const AD_EPOCH_UTC = Date.UTC(1943, 3, 13);
-
-function daysInBsYear(yearIndex: number): number {
-  return BS_MONTH_DAYS[yearIndex].reduce((a, b) => a + b, 0);
+function pad2(n: number): string {
+  return String(n).padStart(2, "0");
 }
 
-const yearOffsets: number[] = (() => {
-  const offsets: number[] = [];
-  let acc = 0;
-  for (let i = 0; i < BS_MONTH_DAYS.length; i++) {
-    offsets.push(acc);
-    acc += daysInBsYear(i);
-  }
-  return offsets;
-})();
-
-/** Days passed since epoch such that BS 2000-01-01 => 1. */
-function bsToDayIndex(year: number, month0: number, day: number): number {
-  const yi = year - BS_START_YEAR;
-  if (yi < 0 || yi >= BS_MONTH_DAYS.length) {
-    throw new Error(`BS year ${year} out of range ${BS_START_YEAR}–${BS_END_YEAR}`);
-  }
-  if (month0 < 0 || month0 > 11) throw new Error("Invalid BS month");
-  const maxDay = BS_MONTH_DAYS[yi][month0];
-  if (day < 1 || day > maxDay) {
-    throw new Error(`Invalid BS day ${day} for ${year}/${month0 + 1} (max ${maxDay})`);
-  }
-  let days = yearOffsets[yi];
-  for (let i = 0; i < month0; i++) days += BS_MONTH_DAYS[yi][i];
-  return days + day;
-}
-
-function dayIndexToBs(daysPassed: number): BSDateParts {
-  const yi = yearOffsets.findIndex(
-    (off, i) => daysPassed > off && daysPassed <= off + daysInBsYear(i)
-  );
-  if (yi < 0) {
-    throw new Error("Date outside supported BS range (2000–2090)");
-  }
-  let rem = daysPassed - yearOffsets[yi];
-  let month0 = 0;
-  while (month0 < 12 && rem > BS_MONTH_DAYS[yi][month0]) {
-    rem -= BS_MONTH_DAYS[yi][month0];
-    month0++;
-  }
-  return { year: BS_START_YEAR + yi, month: month0 + 1, day: rem };
-}
-
-function adYmdToDayIndex(year: number, month0: number, day: number): number {
-  const cur = Date.UTC(year, month0, day);
-  return Math.round((cur - AD_EPOCH_UTC) / 86_400_000);
-}
-
-function dayIndexToAdYmd(daysPassed: number): { year: number; month: number; day: number } {
-  const dt = new Date(AD_EPOCH_UTC + daysPassed * 86_400_000);
-  return {
-    year: dt.getUTCFullYear(),
-    month: dt.getUTCMonth() + 1,
-    day: dt.getUTCDate(),
-  };
+function ymd(year: number, month: number, day: number): string {
+  return `${year}-${pad2(month)}-${pad2(day)}`;
 }
 
 /** Parse `YYYY-MM-DD` as a local calendar date (avoids UTC shift). */
@@ -165,30 +110,48 @@ export function parseLocalDateInput(value: string): Date | null {
 }
 
 export function formatLocalDateInput(date: Date = new Date()): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
+  return ymd(date.getFullYear(), date.getMonth() + 1, date.getDate());
 }
 
+/** AD calendar bounds supported by the converter. */
+export const AD_MIN = "1918-04-13";
+export const AD_MAX = "2043-04-13";
+
+const daysInMonthCache = new Map<string, number>();
+
 export function daysInBsMonth(year: number, month1: number): number {
-  const yi = year - BS_START_YEAR;
-  if (yi < 0 || yi >= BS_MONTH_DAYS.length || month1 < 1 || month1 > 12) return 30;
-  return BS_MONTH_DAYS[yi][month1 - 1];
+  if (year < BS_START_YEAR || year > BS_END_YEAR || month1 < 1 || month1 > 12) {
+    return 30;
+  }
+  const key = `${year}-${month1}`;
+  const cached = daysInMonthCache.get(key);
+  if (cached != null) return cached;
+  let length = 30;
+  for (let day = 32; day >= 28; day--) {
+    try {
+      new DateConverter(ymd(year, month1, day)).toAd();
+      length = day;
+      break;
+    } catch {
+      /* try shorter month */
+    }
+  }
+  daysInMonthCache.set(key, length);
+  return length;
 }
 
 export function adToBsParts(date: Date): BSDateParts {
-  const idx = adYmdToDayIndex(date.getFullYear(), date.getMonth(), date.getDate());
-  return dayIndexToBs(idx);
+  const bs = new DateConverter(formatLocalDateInput(date)).toBs();
+  return { year: bs.year, month: bs.month, day: bs.date };
 }
 
-export function bsToAdParts(year: number, month1: number, day: number): {
-  year: number;
-  month: number;
-  day: number;
-} {
-  const idx = bsToDayIndex(year, month1 - 1, day);
-  return dayIndexToAdYmd(idx);
+export function bsToAdParts(
+  year: number,
+  month1: number,
+  day: number
+): { year: number; month: number; day: number } {
+  const ad = new DateConverter(ymd(year, month1, day)).toAd();
+  return { year: ad.year, month: ad.month, day: ad.date };
 }
 
 export function bsToAdDate(year: number, month1: number, day: number): Date {

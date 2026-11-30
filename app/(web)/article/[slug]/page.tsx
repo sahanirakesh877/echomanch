@@ -221,9 +221,12 @@ export default async function ArticleDetailPage({ params, searchParams }: Articl
         dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbLd) }}
       />
 
-      <main className="w-full bg-white pb-16 text-gray-900">
-        <PortalContainer className="py-8 sm:py-10">
-          <nav className="mb-8 flex flex-wrap items-center gap-1.5 text-[12px] text-gray-400">
+      <main className="w-full bg-white pb-12 text-gray-900">
+        <PortalContainer className="py-3 sm:py-4">
+          <nav
+            aria-label={isEnglish ? "Breadcrumb" : "ब्रेडक्रम्ब"}
+            className="mb-3 flex flex-wrap items-center gap-1 text-[13px] text-gray-500 sm:mb-4"
+          >
             <Link
               href={homeHref}
               className="transition-colors hover:underline"
@@ -231,27 +234,19 @@ export default async function ArticleDetailPage({ params, searchParams }: Articl
             >
               {isEnglish ? "Home" : "गृह"}
             </Link>
-            <span aria-hidden className="text-gray-300">
-              /
-            </span>
+            <span aria-hidden>/</span>
             <Link
               href={`/category/${article.category.slug}${langQuery}`}
-              className="transition-colors hover:underline"
-              style={{ color: PORTAL.brand }}
+              className="font-semibold transition-colors hover:underline"
+              style={{ color: PORTAL.ink }}
             >
               {categoryName}
             </Link>
-            <span aria-hidden className="text-gray-300">
-              /
-            </span>
-            <span className="line-clamp-1 font-medium" style={{ color: PORTAL.ink }}>
-              {articleTitle}
-            </span>
           </nav>
 
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] lg:gap-12">
             <article className="min-w-0">
-            <header className="mb-8">
+            <header className="mb-6">
               <h1
                 className="font-khand-nav text-pretty tracking-tight text-black"
                 style={{

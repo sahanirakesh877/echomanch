@@ -14,8 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: pageTitle(title, lang),
     description:
       lang === "en"
-        ? "Convert between English (A.D.) and Bikram Sambat dates."
-        : "अंग्रेजी मिति (ई.सं.) र नेपाली बि.सं. बीच रूपान्तरण।",
+        ? "Convert English (A.D.) and Bikram Sambat dates instantly. Supported BS 1975–2099."
+        : "ई.सं. र बि.सं. मिति स्वतः रूपान्तरण — बि.सं. १९७५–२०९९।",
     alternates: editionAlternates("/bs-date-converter", lang),
   };
 }

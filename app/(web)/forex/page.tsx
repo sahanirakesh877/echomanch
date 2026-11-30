@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getFormattedNepaliDate } from "@/lib/nepaliDate";
 import { getForexFlagUrl } from "@/lib/forex-flags";
+import { PortalContainer } from "@/components/portal/SectionHeader";
 import { PORTAL } from "@/constants/portal";
 
 interface ForexCurrencyRate {
@@ -16,24 +17,42 @@ interface ForexCurrencyRate {
 
 export default function ForexPage() {
   const [forexRates, setForexRates] = useState<ForexCurrencyRate[]>([]);
+  const [rateDate, setRateDate] = useState<string | null>(null);
+  const [live, setLive] = useState(false);
   const [loading, setLoading] = useState(true);
   const [nepaliDateStr] = useState(() => getFormattedNepaliDate());
 
   useEffect(() => {
-    fetch("/api/utilities")
-      .then((res) => res.json())
-      .then((json) => {
-        if (json.success && json.data?.allForexRates) {
+    let cancelled = false;
+
+    async function load() {
+      try {
+        const res = await fetch("/api/utilities", { cache: "no-store" });
+        const json = await res.json();
+        if (cancelled || !json.success || !json.data) return;
+        if (Array.isArray(json.data.allForexRates)) {
           setForexRates(json.data.allForexRates);
         }
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+        setRateDate(json.data.forex?.rateDate ?? null);
+        setLive(Boolean(json.data.forex?.live));
+      } catch {
+        /* keep empty / previous */
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    void load();
+    const id = window.setInterval(load, 30 * 60 * 1000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
   }, []);
 
   return (
     <main className="w-full bg-white pb-14 text-gray-900">
-      <div className="mx-auto w-full max-w-7xl px-3 py-6 sm:px-4 sm:py-8">
+      <PortalContainer className="py-6 sm:py-8">
         <nav className="mb-5 flex flex-wrap items-center gap-1.5 text-[12px] text-gray-400">
           <Link href="/" className="hover:underline" style={{ color: PORTAL.brand }}>
             गृह
@@ -46,18 +65,18 @@ export default function ForexPage() {
           </span>
         </nav>
 
-        <header className="mb-5 flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h1
-              className="text-xl font-extrabold tracking-tight sm:text-2xl"
-              style={{ color: PORTAL.brand }}
-            >
-              विदेशी विनिमय दर
-            </h1>
-            <p className="mt-1 text-[13px] text-gray-600">
-              नेपाल राष्ट्र बैंक · खरिद / बिक्री · {nepaliDateStr}
-            </p>
-          </div>
+        <header className="mb-5">
+          <h1
+            className="text-xl font-extrabold tracking-tight sm:text-2xl"
+            style={{ color: PORTAL.brand }}
+          >
+            विदेशी विनिमय दर
+          </h1>
+          <p className="mt-1 text-[13px] text-gray-600">
+            नेपाल राष्ट्र बैंक · खरिद / बिक्री · {nepaliDateStr}
+            {rateDate ? ` · प्रकाशित ${rateDate}` : null}
+            {live ? " · प्रत्यक्ष" : null}
+          </p>
         </header>
 
         {loading ? (
@@ -153,7 +172,16 @@ export default function ForexPage() {
         )}
 
         <p className="mt-5 text-[12px] text-gray-400">
-          स्रोत: नेपाल राष्ट्र बैंक। दररेट सन्दर्भका लागि मात्र।
+          स्रोत:{" "}
+          <a
+            href="https://www.nrb.org.np/api-docs-v1/"
+            className="underline-offset-2 hover:underline"
+            target="_blank"
+            rel="noreferrer"
+          >
+            नेपाल राष्ट्र बैंक Forex API
+          </a>
+          । कार्यालय दिनमा सामान्यतया एक पटक अद्यावधिक। सन्दर्भका लागि मात्र।
         </p>
 
         <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -172,7 +200,7 @@ export default function ForexPage() {
             मिति रूपान्तरण →
           </Link>
         </div>
-      </div>
+      </PortalContainer>
     </main>
   );
 }
