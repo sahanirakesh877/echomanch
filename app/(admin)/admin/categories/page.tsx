@@ -476,7 +476,7 @@ export default function AdminCategoriesPage() {
               </h2>
               <button
                 type="button"
-                onClick={closeModal}
+                onClick={() => closeModal()}
                 className="text-muted-foreground hover:text-foreground"
               >
                 <X className="h-4 w-4" />
@@ -597,7 +597,7 @@ export default function AdminCategoriesPage() {
               <div className="flex justify-end gap-2 border-t border-border/70 pt-3">
                 <button
                   type="button"
-                  onClick={closeModal}
+                  onClick={() => closeModal()}
                   className={adminBtnSecondary}
                   disabled={isSaving}
                 >

@@ -91,12 +91,14 @@ export async function PATCH(
     if (statusDenied) return statusDenied;
 
     const nextType = data.type ?? existingArticle.type;
-    const breakingValue =
-      data.isBreaking ??
-      (data.type === ArticleType.BREAKING ? true : existingArticle.isBreaking);
+    // Keep isBreaking and type in sync without overlapping boolean narrowing.
     const syncedBreaking =
-      Boolean(breakingValue) || nextType === ArticleType.BREAKING;
-    const syncedType = syncedBreaking
+      data.isBreaking !== undefined
+        ? Boolean(data.isBreaking)
+        : data.type !== undefined
+          ? data.type === ArticleType.BREAKING
+          : Boolean(existingArticle.isBreaking);
+    const syncedType: ArticleType = syncedBreaking
       ? ArticleType.BREAKING
       : nextType === ArticleType.BREAKING
         ? ArticleType.STANDARD
