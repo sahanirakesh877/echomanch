@@ -1,23 +1,13 @@
-import { NextRequest, NextResponse } from "next/server";
-import { apiSuccess, apiError } from "@/lib/api-response";
+import { NextRequest } from "next/server";
+import { apiSuccess } from "@/lib/api-response";
+import { assertCronAuth, runPublishScheduled } from "@/lib/cron-jobs";
 
-/**
- * Placeholder cron: authenticate with CRON_SECRET, then no-op until scheduled
- * publish is modeled in schema. Prevents empty-route 404s when Vercel Cron is wired.
- */
+export const dynamic = "force-dynamic";
+
 export async function GET(request: NextRequest) {
-  const secret = process.env.CRON_SECRET?.trim();
-  const auth = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-  if (!secret || auth !== secret) {
-    return apiError("Unauthorized", 401);
-  }
-
-  return apiSuccess({
-    ok: true,
-    job: "publish-scheduled",
-    processed: 0,
-    note: "No scheduledAt field yet — cron is authenticated and ready to extend.",
-  });
+  const denied = assertCronAuth(request);
+  if (denied) return denied;
+  return apiSuccess(await runPublishScheduled());
 }
 
 export async function POST(request: NextRequest) {

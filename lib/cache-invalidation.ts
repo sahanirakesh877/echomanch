@@ -1,4 +1,4 @@
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { CACHE_TAGS } from "@/lib/public-cache";
 
 const CACHE_PROFILE = "max";
@@ -28,6 +28,12 @@ export function invalidatePublicHome() {
 export function invalidatePublicArticles() {
   invalidatePublicHome();
   invalidatePublicBreaking();
+  // Page ISR (`export const revalidate = 60`) otherwise keeps stale HTML
+  // even after tag bust — home + category archives stay old for a minute.
+  revalidatePath("/");
+  revalidatePath("/category", "layout");
+  revalidatePath("/article", "layout");
+  revalidatePath("/search", "layout");
 }
 
 /** Galleries, reels/videos, and e-paper — bust home + galleries caches. */

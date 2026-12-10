@@ -12,6 +12,10 @@ import {
 } from "@/lib/article-permissions";
 import { writeAuditLog } from "@/lib/audit-log";
 import { invalidatePublicArticles } from "@/lib/cache-invalidation";
+import {
+  prependHomeSpotlight,
+  prependLeadStory,
+} from "@/lib/article-home-placement";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -241,11 +245,12 @@ export async function POST(request: NextRequest) {
 
     let homeOrder: number | null = null;
     if (data.showOnHome) {
-      const maxOrder = await prisma.article.aggregate({
-        where: { showOnHome: true },
-        _max: { homeOrder: true },
-      });
-      homeOrder = (maxOrder._max.homeOrder ?? 0) + 1;
+      homeOrder = await prependHomeSpotlight();
+    }
+
+    let featuredOrder: number | null = null;
+    if (data.isFeatured) {
+      featuredOrder = await prependLeadStory();
     }
 
     const article = await prisma.article.create({
@@ -266,6 +271,7 @@ export async function POST(request: NextRequest) {
             : data.type!,
         languageEdition: data.languageEdition!,
         isFeatured: Boolean(data.isFeatured),
+        featuredOrder,
         isBreaking: Boolean(data.isBreaking) || data.type === ArticleType.BREAKING,
         showOnHome: Boolean(data.showOnHome),
         showAds: data.showAds !== false,

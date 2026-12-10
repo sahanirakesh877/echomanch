@@ -51,7 +51,21 @@ export const SITE_CONFIG = {
   englishUrl: englishOrigin,
   domain: hostOf(siteOrigin),
   englishDomain: hostOf(englishOrigin),
-  email: "info@echomanch.com",
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "info@echomanch.com",
+  /** News tips / corrections inbox (falls back to main email). */
+  tipsEmail:
+    process.env.NEXT_PUBLIC_TIPS_EMAIL?.trim() ||
+    process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() ||
+    "info@echomanch.com",
+  /** Public phones — set via env so placeholders never ship. Empty = hide. */
+  phones: [
+    process.env.NEXT_PUBLIC_CONTACT_PHONE?.trim() || "",
+    process.env.NEXT_PUBLIC_CONTACT_PHONE_ALT?.trim() || "",
+  ].filter(Boolean) as string[],
+  addressEn:
+    process.env.NEXT_PUBLIC_CONTACT_ADDRESS_EN?.trim() || "Kathmandu, Nepal",
+  addressNp:
+    process.env.NEXT_PUBLIC_CONTACT_ADDRESS_NP?.trim() || "काठमाडौँ, नेपाल",
   twitter: "@echomanch",
   /** Official profiles — omit empties from JSON-LD sameAs. */
   social: {

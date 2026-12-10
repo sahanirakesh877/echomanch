@@ -866,7 +866,7 @@ export function ArticleForm({ initialData, defaultCategoryId }: ArticleFormProps
                     onChange={(e) => setIsFeatured(e.target.checked)}
                     className="h-4 w-4 rounded-sm border-border accent-[#0C4EA0]"
                   />
-                  Pin as lead story
+                  Pin as lead story (मुख्य समाचार — first)
                 </label>
                 <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#C3272E]">
                   <input
@@ -889,7 +889,7 @@ export function ArticleForm({ initialData, defaultCategoryId }: ArticleFormProps
                     onChange={(e) => setShowOnHome(e.target.checked)}
                     className="h-4 w-4 rounded-sm border-border accent-[#0C4EA0]"
                   />
-                  Show on home (spotlight)
+                  Show on home (spotlight — first row)
                 </label>
                 <label className="inline-flex cursor-pointer items-center gap-2 text-xs">
                   <input

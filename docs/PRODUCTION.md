@@ -59,6 +59,11 @@ On Vercel: add both domains to the project. Set `NEXT_PUBLIC_SITE_URL` and `NEXT
 - Users: `/forgot-password` → email link → `/reset-password?token=...`
 - Requires `RESEND_API_KEY` + `MAIL_FROM_EMAIL` in production
 
+## Cron jobs (later — domain or VPS)
+
+All cron tasks, schedules, curl tests, and VPS crontab examples are in **[CRON.md](./CRON.md)**.  
+Code stubs: `lib/cron-jobs.ts`. Do not enable until you set `CRON_SECRET` and are ready.
+
 ## Monitoring
 
 `GET /api/health` pings the database. `503` + `DATABASE_URL is missing` or `Database is unreachable` means Vercel cannot talk to Neon. Same-origin `/api/admin/*` 500s are not CORS.

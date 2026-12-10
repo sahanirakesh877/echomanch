@@ -164,6 +164,7 @@ export default async function WebHome({ searchParams }: WebHomeProps) {
 
   const {
     publishedArticles,
+    featuredArticles,
     homeSpotlightArticles: homeSpotlightRaw,
     opinionArticles,
     economyArticles,
@@ -186,11 +187,12 @@ export default async function WebHome({ searchParams }: WebHomeProps) {
     .filter((a) => a.slot === "HOME_SPOTLIGHT" && a.isActive !== false && adMatchesSurface(a, "home"))
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
 
-  const featured = publishedArticles.filter((a) => a.isFeatured);
+  const featured = featuredArticles;
+  const featuredIds = new Set(featured.map((a) => a.id));
   const mainStories = (
     featured.length >= 2
       ? featured
-      : [...featured, ...publishedArticles.filter((a) => !a.isFeatured)]
+      : [...featured, ...publishedArticles.filter((a) => !featuredIds.has(a.id))]
   ).slice(0, 2);
   const mainIds = new Set(mainStories.map((a) => a.id));
   const rest = publishedArticles.filter((a) => !mainIds.has(a.id));

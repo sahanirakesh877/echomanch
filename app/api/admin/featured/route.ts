@@ -4,6 +4,7 @@ import { apiSuccess, apiError, handleServerError } from "@/lib/api-response";
 import { requirePermission } from "@/lib/admin-auth";
 import { writeAuditLog } from "@/lib/audit-log";
 import { invalidatePublicArticles } from "@/lib/cache-invalidation";
+import { prependLeadStory } from "@/lib/article-home-placement";
 
 export async function GET(request: NextRequest) {
   try {
@@ -52,11 +53,7 @@ export async function POST(request: NextRequest) {
 
     let order = typeof featuredOrder === "number" ? featuredOrder : null;
     if (isFeatured !== false && order === null) {
-      const maxOrder = await prisma.article.aggregate({
-        where: { isFeatured: true },
-        _max: { featuredOrder: true },
-      });
-      order = (maxOrder._max.featuredOrder ?? 0) + 1;
+      order = await prependLeadStory();
     }
 
     const article = await prisma.article.update({

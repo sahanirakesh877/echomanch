@@ -13,6 +13,10 @@ import {
 } from "@/lib/article-permissions";
 import { writeAuditLog } from "@/lib/audit-log";
 import { invalidatePublicArticles } from "@/lib/cache-invalidation";
+import {
+  prependHomeSpotlight,
+  prependLeadStory,
+} from "@/lib/article-home-placement";
 
 export async function GET(
   request: NextRequest,
@@ -138,12 +142,19 @@ export async function PATCH(
     if (data.showOnHome !== undefined) {
       if (!nextShowOnHome) {
         homeOrderUpdate = { homeOrder: null };
-      } else if (!existingArticle.showOnHome) {
-        const maxOrder = await prisma.article.aggregate({
-          where: { showOnHome: true },
-          _max: { homeOrder: true },
-        });
-        homeOrderUpdate = { homeOrder: (maxOrder._max.homeOrder ?? 0) + 1 };
+      } else {
+        homeOrderUpdate = { homeOrder: await prependHomeSpotlight() };
+      }
+    }
+
+    const nextFeatured = data.isFeatured ?? existingArticle.isFeatured;
+    let featuredOrderUpdate: { featuredOrder: number | null } | Record<string, never> =
+      {};
+    if (data.isFeatured !== undefined) {
+      if (!nextFeatured) {
+        featuredOrderUpdate = { featuredOrder: null };
+      } else {
+        featuredOrderUpdate = { featuredOrder: await prependLeadStory() };
       }
     }
 
@@ -168,6 +179,7 @@ export async function PATCH(
         }),
         ...(data.languageEdition && { languageEdition: data.languageEdition }),
         ...(data.isFeatured !== undefined && { isFeatured: data.isFeatured }),
+        ...featuredOrderUpdate,
         ...(data.showOnHome !== undefined && { showOnHome: data.showOnHome }),
         ...(data.showAds !== undefined && { showAds: data.showAds }),
         ...(data.homeDisplay !== undefined && { homeDisplay: data.homeDisplay }),

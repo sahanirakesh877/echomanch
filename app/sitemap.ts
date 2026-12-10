@@ -24,6 +24,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/bs-date-converter", changeFrequency: "monthly" as const, priority: 0.4 },
     { path: "/about", changeFrequency: "monthly" as const, priority: 0.5 },
     { path: "/privacy", changeFrequency: "yearly" as const, priority: 0.3 },
+    { path: "/terms", changeFrequency: "yearly" as const, priority: 0.3 },
+    { path: "/disclaimer", changeFrequency: "yearly" as const, priority: 0.3 },
+    { path: "/cookies", changeFrequency: "yearly" as const, priority: 0.3 },
     { path: "/contact", changeFrequency: "monthly" as const, priority: 0.5 },
   ];
 

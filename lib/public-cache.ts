@@ -42,6 +42,7 @@ const homeArticleSelect = {
   excerptNp: true,
   coverImage: true,
   isFeatured: true,
+  featuredOrder: true,
   showOnHome: true,
   homeDisplay: true,
   homeOrder: true,
@@ -86,6 +87,7 @@ async function loadHomePayload(lang: LanguageEditionType) {
 
   const [
     publishedArticles,
+    featuredArticles,
     homeSpotlightArticles,
     opinionArticles,
     economyArticles,
@@ -100,6 +102,15 @@ async function loadHomePayload(lang: LanguageEditionType) {
       select: homeArticleSelect,
       orderBy: { publishedAt: "desc" },
       take: 24,
+    }),
+    prisma.article.findMany({
+      where: {
+        ...whereClause,
+        isFeatured: true,
+      },
+      select: homeArticleSelect,
+      orderBy: [{ featuredOrder: "asc" }, { publishedAt: "desc" }],
+      take: 2,
     }),
     prisma.article.findMany({
       where: {
@@ -199,6 +210,7 @@ async function loadHomePayload(lang: LanguageEditionType) {
 
   return {
     publishedArticles,
+    featuredArticles,
     homeSpotlightArticles,
     opinionArticles,
     economyArticles,
@@ -214,7 +226,7 @@ async function loadHomePayload(lang: LanguageEditionType) {
 export function getCachedHomePayload(lang: LanguageEditionType) {
   return unstable_cache(
     () => loadHomePayload(lang),
-    [`public-home-payload-v3-${lang}`],
+    [`public-home-payload-v4-${lang}`],
     { revalidate: 60, tags: [CACHE_TAGS.home, CACHE_TAGS.articles] }
   )();
 }
@@ -527,7 +539,7 @@ export function getCachedCategoryArchive(
         },
       };
     },
-    [`public-category-archive-v2-${slug}-${lang}-p${safePage}`],
+    [`public-category-archive-v3-${slug}-${lang}-p${safePage}`],
     { revalidate: 60, tags: [CACHE_TAGS.articles, CACHE_TAGS.categories] }
   )();
 }

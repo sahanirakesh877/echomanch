@@ -71,8 +71,9 @@ export function PublicFooter({ categories: initialCategories = [] }: PublicFoote
     { href: `/about${langQ}`, label: isEnglish ? "About" : "हाम्रो बारे" },
     { href: `/contact${langQ}`, label: isEnglish ? "Contact" : "सम्पर्क" },
     { href: `/privacy${langQ}`, label: isEnglish ? "Privacy" : "गोपनीयता" },
+    { href: `/terms${langQ}`, label: isEnglish ? "Terms" : "सर्तहरू" },
+    { href: `/disclaimer${langQ}`, label: isEnglish ? "Disclaimer" : "अस्वीकरण" },
     { href: `/epaper${langQ}`, label: isEnglish ? "E-Paper" : "इ-पत्रिका" },
-    { href: `/media${langQ}`, label: isEnglish ? "Photo & Video" : "मिडिया" },
   ];
 
   const sectionLinks =
@@ -214,7 +215,7 @@ export function PublicFooter({ categories: initialCategories = [] }: PublicFoote
             <ul className="space-y-1.5 text-xs text-white/75">
               <li className="flex items-start gap-1.5">
                 <MapPin className="mt-0.5 h-3 w-3 shrink-0 text-white/50" />
-                <span>{isEnglish ? "Kathmandu, Nepal" : "काठमाडौँ, नेपाल"}</span>
+                <span>{isEnglish ? SITE_CONFIG.addressEn : SITE_CONFIG.addressNp}</span>
               </li>
               <li className="flex items-center gap-1.5">
                 <Mail className="h-3 w-3 shrink-0 text-white/50" />
@@ -222,18 +223,24 @@ export function PublicFooter({ categories: initialCategories = [] }: PublicFoote
                   {SITE_CONFIG.email}
                 </a>
               </li>
-              <li className="flex items-center gap-1.5">
-                <Phone className="h-3 w-3 shrink-0 text-white/50" />
-                <span className="flex items-center gap-1.5 whitespace-nowrap">
-                  <a href="tel:+9779800000001" className="hover:text-white">
-                    +977 980-0000001
-                  </a>
-                  <span className="text-white/25">·</span>
-                  <a href="tel:+9779800000002" className="hover:text-white">
-                    +977 980-0000002
-                  </a>
-                </span>
-              </li>
+              {SITE_CONFIG.phones.length > 0 ? (
+                <li className="flex items-center gap-1.5">
+                  <Phone className="h-3 w-3 shrink-0 text-white/50" />
+                  <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                    {SITE_CONFIG.phones.map((phone, i) => (
+                      <span key={phone} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                        {i > 0 ? <span className="text-white/25">·</span> : null}
+                        <a
+                          href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+                          className="hover:text-white"
+                        >
+                          {phone}
+                        </a>
+                      </span>
+                    ))}
+                  </span>
+                </li>
+              ) : null}
             </ul>
 
             <div className="mt-3">
@@ -280,12 +287,16 @@ export function PublicFooter({ categories: initialCategories = [] }: PublicFoote
               {isEnglish ? "Privacy" : "गोपनीयता"}
             </Link>
             <span className="text-white/25">·</span>
-            <Link href={`/contact${langQ}`} className="hover:text-white">
-              {isEnglish ? "Contact" : "सम्पर्क"}
+            <Link href={`/terms${langQ}`} className="hover:text-white">
+              {isEnglish ? "Terms" : "सर्तहरू"}
             </Link>
             <span className="text-white/25">·</span>
-            <Link href={`/epaper${langQ}`} className="hover:text-white">
-              {isEnglish ? "E-Paper" : "इ-पत्रिका"}
+            <Link href={`/cookies${langQ}`} className="hover:text-white">
+              {isEnglish ? "Cookies" : "कुकी"}
+            </Link>
+            <span className="text-white/25">·</span>
+            <Link href={`/contact${langQ}`} className="hover:text-white">
+              {isEnglish ? "Contact" : "सम्पर्क"}
             </Link>
           </nav>
         </div>

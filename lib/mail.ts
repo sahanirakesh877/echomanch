@@ -41,6 +41,10 @@ export async function sendEmail(input: SendEmailInput): Promise<{ sent: boolean;
       console.info("[mail:dev]", input.to, input.subject);
       return { sent: true, reason: "logged-in-dev" };
     }
+    console.warn(
+      "[mail] RESEND_API_KEY or MAIL_FROM_EMAIL missing — email not sent:",
+      input.subject
+    );
     return { sent: false, reason: "mail-not-configured" };
   }
 
