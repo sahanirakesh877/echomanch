@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { isEnglishHostname } from "@/lib/language";
-import { getFormattedNepaliDate } from "@/lib/nepaliDate";
 import {
   DEFAULT_DETAILED_RASHIFAL,
   RASHI_LETTERS,
@@ -60,7 +59,6 @@ export function RashifalSection() {
   const langQ = isEnglish ? "?lang=en" : "";
 
   const [rashis] = useState<RashiCard[]>(() => normalizeRashiList(null));
-  const [dateLabel] = useState(() => getFormattedNepaliDate());
 
   return (
     <section
@@ -75,8 +73,6 @@ export function RashifalSection() {
           href={`/rashifal${langQ}`}
           linkLabel={isEnglish ? "Details" : "विस्तृत"}
         />
-        <p className="mb-5 text-sm font-medium text-gray-600">{dateLabel}</p>
-
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 lg:gap-4">
           {rashis.map((rashi) => (
             <Link

@@ -13,7 +13,6 @@ import { DualImagePicker } from "@/components/admin/DualImagePicker";
 import { NepaliTypingHelper } from "@/components/admin/NepaliTypingHelper";
 import { AdminFormBodySection, AdminFormRow, AdminFormSection } from "@/components/admin/content";
 import { NEPAL_PROVINCES } from "@/constants/provinces";
-import { AU_REGIONS, type AuRegionCode } from "@/constants/australia-regions";
 import {
   ADMIN_BRAND,
   adminBtnDanger,
@@ -37,18 +36,15 @@ function tagLabel(tag: TagItem) {
   return tag.nameNp ? `${tag.nameNp} (${tag.name})` : tag.name;
 }
 
-interface CategoryItem {
-  id: string;
-  name: string;
-  nameNp?: string | null;
-  slug: string;
-}
-
 interface ArticleFormProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   initialData?: Record<string, any>;
-  /** Prefill category when creating from a category-filtered articles list. */
+  /** Category selected in the Articles sidebar for a new story. */
   defaultCategoryId?: string;
+  /** Prefill the Australia region when creating from a region-filtered list. */
+  defaultAuRegion?: string;
+  /** Return to the same article list scope after creating or cancelling. */
+  returnHref?: string;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -251,7 +247,12 @@ function TagsMultiSelect({ tags, value, onChange }: TagsMultiSelectProps) {
   );
 }
 
-export function ArticleForm({ initialData, defaultCategoryId }: ArticleFormProps) {
+export function ArticleForm({
+  initialData,
+  defaultCategoryId,
+  defaultAuRegion,
+  returnHref = "/admin/articles",
+}: ArticleFormProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const isEditing = Boolean(initialData?.id);
@@ -277,7 +278,7 @@ export function ArticleForm({ initialData, defaultCategoryId }: ArticleFormProps
   const [homeDisplay, setHomeDisplay] = useState<"TITLE_ONLY" | "TITLE_MEDIA">(
     initialData?.homeDisplay === "TITLE_MEDIA" ? "TITLE_MEDIA" : "TITLE_ONLY"
   );
-  const [categoryId, setCategoryId] = useState<string>(
+  const [categoryId] = useState<string>(
     (initialData?.categoryId as string) || defaultCategoryId?.trim() || ""
   );
   const [metaTitle, setMetaTitle] = useState<string>((initialData?.metaTitle as string) || "");
@@ -300,8 +301,8 @@ export function ArticleForm({ initialData, defaultCategoryId }: ArticleFormProps
     initialData?.province ? Number(initialData.province) : undefined
   );
   const [district, setDistrict] = useState<string>((initialData?.district as string) || "");
-  const [auRegion, setAuRegion] = useState<AuRegionCode | "">(
-    (initialData?.auRegion as AuRegionCode) || ""
+  const [auRegion] = useState<string>(
+    (initialData?.auRegion as string) || defaultAuRegion?.trim() || ""
   );
   const [tagIds, setTagIds] = useState<string[]>(
     Array.isArray(initialData?.tags)
@@ -393,16 +394,6 @@ export function ArticleForm({ initialData, defaultCategoryId }: ArticleFormProps
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [isDirty]);
 
-  const { data: categories = [] } = useQuery<CategoryItem[]>({
-    queryKey: ["admin-categories", "light"],
-    queryFn: async () => {
-      const res = await fetch("/api/admin/categories?light=1");
-      const json = await res.json();
-      if (!res.ok) throw new Error("Failed to fetch categories");
-      return json.data;
-    },
-  });
-
   const { data: tags = [] } = useQuery<TagItem[]>({
     queryKey: ["admin-tags", "light"],
     queryFn: async () => {
@@ -449,10 +440,11 @@ export function ArticleForm({ initialData, defaultCategoryId }: ArticleFormProps
       setSavedSnapshot(formSnapshotRef.current);
       toast.success(isEditing ? "Article saved" : "Article created");
       queryClient.invalidateQueries({ queryKey: ["admin-articles"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-sidebar-article-categories"] });
       if (isEditing) {
         queryClient.invalidateQueries({ queryKey: ["admin-article", initialData?.id] });
       } else {
-        router.push("/admin/articles");
+        router.push(returnHref);
       }
     },
     onError: (err: Error) => {
@@ -468,7 +460,7 @@ export function ArticleForm({ initialData, defaultCategoryId }: ArticleFormProps
     const hasNepaliBody = contentNp.replace(/<[^>]*>/g, "").trim().length > 0;
 
     if (!slug || !categoryId) {
-      toast.error("Please fill in slug and category");
+      toast.error("Choose a category from the Articles sidebar, then fill in the slug.");
       return;
     }
 
@@ -535,7 +527,7 @@ export function ArticleForm({ initialData, defaultCategoryId }: ArticleFormProps
         style={{ backgroundColor: `${ADMIN_BRAND.surface}f2` }}
       >
         <div className="flex min-w-0 items-center gap-2">
-          <Link href="/admin/articles" className={adminBtnGhost} title="Back to articles">
+          <Link href={returnHref} className={adminBtnGhost} title="Back to articles">
             <ArrowLeft className="h-3.5 w-3.5" />
           </Link>
           <div className="min-w-0">
@@ -561,14 +553,14 @@ export function ArticleForm({ initialData, defaultCategoryId }: ArticleFormProps
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Link href="/admin/articles" className={adminBtnSecondary}>
+          <Link href={returnHref} className={adminBtnSecondary}>
             Cancel
           </Link>
           <button
             type="submit"
             form={FORM_ID}
             className={adminBtnPrimary}
-            disabled={saveMutation.isPending}
+            disabled={saveMutation.isPending || (!isEditing && !categoryId)}
           >
             <Save className="h-3 w-3" />
             {saveMutation.isPending ? "Saving…" : isEditing ? "Save changes" : "Submit"}
@@ -731,26 +723,9 @@ export function ArticleForm({ initialData, defaultCategoryId }: ArticleFormProps
 
         <AdminFormSection
           number={languageEdition === LanguageEdition.BOTH ? 4 : 3}
-          title="Category & classification"
+          title="Article classification"
         >
-          <AdminFormRow serial={1} label="Category" required>
-            <select
-              id="category"
-              required
-              value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-              className={`${adminSelect} w-full max-w-sm`}
-            >
-              <option value="">— Select category —</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.nameNp ? `${cat.nameNp} (${cat.name})` : cat.name}
-                </option>
-              ))}
-            </select>
-          </AdminFormRow>
-
-          <AdminFormRow serial={2} label="Article format">
+          <AdminFormRow serial={1} label="Article format">
             <select
               id="format"
               value={type}
@@ -771,7 +746,7 @@ export function ArticleForm({ initialData, defaultCategoryId }: ArticleFormProps
             </select>
           </AdminFormRow>
 
-          <AdminFormRow serial={3} label="Province">
+          <AdminFormRow serial={2} label="Province">
             <select
               id="province"
               value={province || ""}
@@ -787,32 +762,7 @@ export function ArticleForm({ initialData, defaultCategoryId }: ArticleFormProps
             </select>
           </AdminFormRow>
 
-          <AdminFormRow serial={4} label="Australia region">
-            <select
-              id="auRegion"
-              value={auRegion}
-              onChange={(e) => setAuRegion((e.target.value as AuRegionCode) || "")}
-              className={`${adminSelect} w-full max-w-sm`}
-            >
-              <option value="">Not Australia regional</option>
-              <optgroup label="States">
-                {AU_REGIONS.filter((r) => r.kind === "state").map((r) => (
-                  <option key={r.code} value={r.code}>
-                    {r.short} — {r.name}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="Territories">
-                {AU_REGIONS.filter((r) => r.kind === "territory").map((r) => (
-                  <option key={r.code} value={r.code}>
-                    {r.short} — {r.name}
-                  </option>
-                ))}
-              </optgroup>
-            </select>
-          </AdminFormRow>
-
-          <AdminFormRow serial={5} label="District">
+          <AdminFormRow serial={3} label="District">
             <input
               id="district"
               type="text"
@@ -823,7 +773,7 @@ export function ArticleForm({ initialData, defaultCategoryId }: ArticleFormProps
             />
           </AdminFormRow>
 
-          <AdminFormRow serial={5} label="Tags">
+          <AdminFormRow serial={4} label="Tags">
             {tags.length > 0 ? (
               <TagsMultiSelect
                 tags={tags}

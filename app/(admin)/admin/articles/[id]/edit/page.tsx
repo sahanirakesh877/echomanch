@@ -5,8 +5,19 @@ import { useQuery } from "@tanstack/react-query";
 import { ArticleForm } from "@/components/admin/ArticleForm";
 import { adminPageContainer } from "@/constants/admin-layout";
 
-export default function EditArticlePage({ params }: { params: Promise<{ id: string }> }) {
+type EditArticlePageProps = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ categoryId?: string; auRegion?: string }>;
+};
+
+export default function EditArticlePage({ params, searchParams }: EditArticlePageProps) {
   const { id } = use(params);
+  const query = use(searchParams);
+  const returnParams = new URLSearchParams();
+  if (query.categoryId) returnParams.set("categoryId", query.categoryId);
+  if (query.auRegion) returnParams.set("auRegion", query.auRegion);
+  const returnQuery = returnParams.toString();
+  const returnHref = `/admin/articles${returnQuery ? `?${returnQuery}` : ""}`;
 
   const { data: article, isLoading, isError } = useQuery({
     queryKey: ["admin-article", id],
@@ -36,5 +47,5 @@ export default function EditArticlePage({ params }: { params: Promise<{ id: stri
     );
   }
 
-  return <ArticleForm initialData={article} />;
+  return <ArticleForm initialData={article} returnHref={returnHref} />;
 }

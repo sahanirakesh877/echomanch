@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
   Calendar,
-  Globe,
   Search,
   X,
 } from "lucide-react";
@@ -171,16 +170,6 @@ export function PublicHeader({
           <Calendar className="h-3 w-3 shrink-0 opacity-90" />
           {dateLabel}
         </span>
-        <button
-          type="button"
-          onClick={toggleLanguage}
-          className="inline-flex shrink-0 items-center gap-0.5 bg-white px-1.5 py-0.5 text-[10px] font-bold"
-          style={{ color: PORTAL.brand }}
-          aria-label={isEnglish ? "Switch to Nepali" : "Switch to English"}
-        >
-          <Globe className="h-3 w-3" />
-          {isEnglish ? "ने" : "EN"}
-        </button>
       </div>
 
       {/* Spacer when bar is fixed so layout doesn’t jump */}
@@ -221,42 +210,58 @@ export function PublicHeader({
               />
             </Link>
 
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                setSearchOpen((v) => !v);
-              }}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center"
-              style={{ color: PORTAL.brand }}
-              aria-label={isEnglish ? "Search" : "खोज"}
-              aria-expanded={searchOpen}
-            >
-              {searchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
-            </button>
+            <div className="flex shrink-0 items-center">
+              <button
+                type="button"
+                onClick={toggleLanguage}
+                className="inline-flex h-9 items-center rounded-sm bg-white/20 px-2 text-base font-extrabold"
+                style={{ color: PORTAL.brand }}
+                aria-label={isEnglish ? "Switch to Nepali" : "Switch to English"}
+              >
+                {isEnglish ? "NP" : "EN"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setSearchOpen((v) => !v);
+                }}
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center"
+                style={{ color: PORTAL.brand }}
+                aria-label={isEnglish ? "Search" : "खोज"}
+                aria-expanded={searchOpen}
+              >
+                {searchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
 
-          {searchOpen ? (
-            <form onSubmit={handleSearch} className="mt-2 flex h-9 items-center border border-gray-200 bg-white">
-              <Search className="ml-2 h-3 w-3 shrink-0 text-gray-400" />
+        </div>
+        {searchOpen ? (
+          <div className="absolute left-0 top-full z-[60] flex w-full justify-end border-t border-gray-100 bg-white px-2 py-2 shadow-lg">
+            <form
+              onSubmit={handleSearch}
+              className="flex h-10 w-full max-w-sm items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 shadow-sm focus-within:border-blue-400 focus-within:bg-white"
+            >
+              <Search className="h-4 w-4 shrink-0 text-gray-400" />
               <input
                 ref={searchInputRef}
                 type="search"
-                placeholder={isEnglish ? "Search…" : "खोज्नुहोस्…"}
+                placeholder={isEnglish ? "Search news…" : "समाचार खोज्नुहोस्…"}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="min-w-0 flex-1 bg-transparent px-2 py-1.5 text-sm outline-none"
+                className="min-w-0 flex-1 bg-transparent py-2 text-sm text-gray-900 outline-none placeholder:text-gray-400"
               />
               <button
                 type="submit"
-                className="shrink-0 px-3 py-1.5 text-xs font-bold text-white"
+                className="rounded-md px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
                 style={{ backgroundColor: PORTAL.brand }}
               >
-                {isEnglish ? "Go" : "खोज"}
+                {isEnglish ? "Search" : "खोज्नुहोस्"}
               </button>
             </form>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </div>
 
       <header className="hidden w-full select-none bg-white sm:block">
@@ -273,15 +278,6 @@ export function PublicHeader({
 
             <div className="flex items-center gap-2 sm:gap-3">
               <TopbarUtilitiesMenu isEnglish={isEnglish} />
-              <button
-                type="button"
-                onClick={toggleLanguage}
-                className="inline-flex items-center gap-1 bg-white px-2 py-0.5 text-[11px] font-bold"
-                style={{ color: PORTAL.brand }}
-              >
-                <Globe className="h-3 w-3" />
-                {isEnglish ? "नेपाली" : "English"}
-              </button>
               {SITE_CONFIG.social.facebook ? (
                 <a
                   href={SITE_CONFIG.social.facebook}

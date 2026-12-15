@@ -5,9 +5,11 @@ model Category {
   slug        String    @unique
   description   String?
   descriptionNp String?
-  order       Int       @default(0)
-  /** When false, hidden from public navbar and category listings (articles stay). */
+  order       Int       @default(1)
+  /** When false, hidden from public category listings and the mobile drawer (articles stay). */
   isActive    Boolean   @default(true)
+  /** Controls desktop category navbar visibility independently of public listings. */
+  showInNavbar Boolean  @default(true)
   articles    Article[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt

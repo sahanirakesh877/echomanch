@@ -7,7 +7,6 @@ import { resolveLanguageEdition } from "@/lib/language";
 import { editionAlternates, pageTitle, requestHost } from "@/lib/seo";
 import { PortalContainer } from "@/components/portal/SectionHeader";
 import { PORTAL } from "@/constants/portal";
-import { getFormattedNepaliDate } from "@/lib/nepaliDate";
 import { getRashiBySlug, RASHI_LETTERS } from "@/lib/rashifal";
 import { loadRashifalList } from "@/lib/rashifal-server";
 import { RashiPeriodTabs } from "@/components/portal/RashiPeriodTabs";
@@ -54,7 +53,6 @@ export default async function RashiDetailPage({ params, searchParams }: PageProp
   const next = index >= 0 && index < list.length - 1 ? list[index + 1] : list[0];
 
   const letters = RASHI_LETTERS[rashi.name] || "";
-  const dateLabel = getFormattedNepaliDate();
 
   const meta = [
     { label: isEnglish ? "Lucky number" : "शुभ अङ्क", value: rashi.luckyNumber },
@@ -96,7 +94,6 @@ export default async function RashiDetailPage({ params, searchParams }: PageProp
               className="h-px min-w-4 flex-1 max-w-[3.5rem]"
               style={{ backgroundColor: PORTAL.accent, opacity: 0.4 }}
             />
-            <p className="text-[12px] text-gray-500">{dateLabel}</p>
           </div>
 
           <div className="flex items-start gap-4 sm:gap-5">

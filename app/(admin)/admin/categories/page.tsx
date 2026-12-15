@@ -32,6 +32,7 @@ interface CategoryItem {
   descriptionNp: string | null;
   order: number;
   isActive: boolean;
+  showInNavbar: boolean;
   createdAt: string;
   _count?: {
     articles: number;
@@ -52,8 +53,9 @@ export default function AdminCategoriesPage() {
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
   const [descriptionNp, setDescriptionNp] = useState("");
-  const [order, setOrder] = useState(0);
+  const [order, setOrder] = useState(1);
   const [isActive, setIsActive] = useState(true);
+  const [showInNavbar, setShowInNavbar] = useState(true);
   /** When false (new category), slug keeps following English name until user edits slug. */
   const [slugManual, setSlugManual] = useState(false);
 
@@ -91,6 +93,7 @@ export default function AdminCategoriesPage() {
       descriptionNp?: string;
       order: number;
       isActive: boolean;
+      showInNavbar: boolean;
     }) => {
       const res = await fetch("/api/admin/categories", {
         method: "POST",
@@ -206,6 +209,7 @@ export default function AdminCategoriesPage() {
     setDescriptionNp("");
     setOrder((categories.length || 0) + 1);
     setIsActive(true);
+    setShowInNavbar(true);
     setIsModalOpen(true);
   };
 
@@ -219,6 +223,7 @@ export default function AdminCategoriesPage() {
     setDescriptionNp(category.descriptionNp || "");
     setOrder(category.order);
     setIsActive(category.isActive !== false);
+    setShowInNavbar(category.showInNavbar !== false);
     setIsModalOpen(true);
   };
 
@@ -269,6 +274,7 @@ export default function AdminCategoriesPage() {
       descriptionNp: descriptionNp || undefined,
       order: Number(order),
       isActive,
+      showInNavbar,
     };
 
     if (editingCategory) {
@@ -371,7 +377,8 @@ export default function AdminCategoriesPage() {
                   <th className={adminTableHeadCell}>Nepali name</th>
                   <th className={adminTableHeadCell}>English name</th>
                   <th className={adminTableHeadCell}>Slug</th>
-                  <th className={adminTableHeadCell}>On site</th>
+                  <th className={adminTableHeadCell}>Public listings</th>
+                  <th className={adminTableHeadCell}>Navbar</th>
                   <th className={adminTableHeadCell}>Articles</th>
                   <th className={`${adminTableHeadCell} text-right`}>Actions</th>
                 </tr>
@@ -385,9 +392,7 @@ export default function AdminCategoriesPage() {
                       key={cat.id}
                       className={`${adminTableRow}${rowBusy ? " opacity-70" : ""}`}
                     >
-                      <td className={`${adminTableCell} font-mono tabular-nums text-muted-foreground`}>
-                        {cat.order}
-                      </td>
+                      <td className={`${adminTableCell} font-mono tabular-nums text-muted-foreground`}>{cat.order}</td>
                       <td className={`${adminTableCell} font-medium text-foreground`}>
                         {cat.nameNp || "—"}
                       </td>
@@ -406,10 +411,21 @@ export default function AdminCategoriesPage() {
                               })
                             }
                             className="h-4 w-4 rounded-sm border-border accent-[#0C4EA0]"
-                            title="Show in public navbar"
+                            title="Show in public category listings and mobile menu"
                           />
                           <span className={active ? adminBadgeSuccess : adminBadgeMuted}>
-                            {active ? "Active" : "Hidden"}
+                            {active ? "Shown" : "Hidden"}
+                          </span>
+                        </label>
+                      </td>
+                      <td className={adminTableCell}>
+                        <label className="inline-flex cursor-pointer items-center gap-2 text-xs">
+                          <input type="checkbox" checked={cat.showInNavbar !== false}
+                            disabled={updateMutation.isPending && updateMutation.variables?.id === cat.id}
+                            onChange={(e) => updateMutation.mutate({ id: cat.id, payload: { showInNavbar: e.target.checked } })}
+                            className="h-4 w-4 rounded-sm border-border accent-[#0C4EA0]" />
+                          <span className={cat.showInNavbar !== false ? adminBadgeSuccess : adminBadgeMuted}>
+                            {cat.showInNavbar !== false ? "Shown" : "Hidden"}
                           </span>
                         </label>
                       </td>
@@ -546,9 +562,9 @@ export default function AdminCategoriesPage() {
                   <input
                     id="category-order"
                     type="number"
-                    min="0"
+                    min="1"
                     value={order}
-                    onChange={(e) => setOrder(parseInt(e.target.value, 10) || 0)}
+                    onChange={(e) => setOrder(Math.max(1, parseInt(e.target.value, 10) || 1))}
                     disabled={isSaving}
                     className={`${adminInput} w-full`}
                   />
@@ -591,7 +607,13 @@ export default function AdminCategoriesPage() {
                   className="h-4 w-4 rounded-sm border-border accent-[#0C4EA0]"
                 />
                 <span className="font-medium text-foreground">Active on site</span>
-                <span className="text-muted-foreground">(navbar & public listings)</span>
+                <span className="text-muted-foreground">(category pages & mobile menu)</span>
+              </label>
+
+              <label className="flex cursor-pointer items-center gap-2 text-xs">
+                <input type="checkbox" checked={showInNavbar} onChange={(e) => setShowInNavbar(e.target.checked)}
+                  disabled={isSaving} className="h-4 w-4 rounded-sm border-border accent-[#0C4EA0]" />
+                <span className="font-medium text-foreground">Show in desktop navbar</span>
               </label>
 
               <div className="flex justify-end gap-2 border-t border-border/70 pt-3">

@@ -25,13 +25,14 @@ export default async function WebLayout({ children }: { children: React.ReactNod
   const [categoriesRaw, ads, breaking] = await Promise.all([
     getCachedCategories(),
     getCachedActiveAds(),
-    getCachedBreaking(lang),
+    getCachedBreaking(),
   ]);
 
   const categories = categoriesRaw.map((category) => ({
     ...category,
     displayName: resolveCategoryName(category, lang),
   }));
+  const navbarCategories = categories.filter((category) => category.showInNavbar);
 
   const leaderboardAds = ads
     .filter((a) => a.slot === "HEADER_LEADERBOARD" && a.isActive !== false)
@@ -51,7 +52,7 @@ export default async function WebLayout({ children }: { children: React.ReactNod
         <RatesBreakingBar items={breaking} lang={lang} />
       </Suspense>
       <Suspense fallback={<div className="h-10" style={{ backgroundColor: PORTAL.brand }} />}>
-        <CategoryNavbar categories={categories} />
+        <CategoryNavbar categories={navbarCategories} />
       </Suspense>
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         {children}

@@ -21,6 +21,7 @@ export async function GET(request: NextRequest) {
           slug: true,
           order: true,
           isActive: true,
+          showInNavbar: true,
           _count: {
             select: {
               articles: true,
@@ -42,6 +43,7 @@ export async function GET(request: NextRequest) {
         descriptionNp: true,
         order: true,
         isActive: true,
+        showInNavbar: true,
         createdAt: true,
         _count: {
           select: {
@@ -57,16 +59,18 @@ export async function GET(request: NextRequest) {
     return handleServerError(error, "Failed to retrieve categories");
   }
 }
-
 export async function POST(request: NextRequest) {
   try {
     const auth = await requirePermission("categories.create");
     if (auth.error) return auth.error;
 
-    const { name, nameNp, slug, description, descriptionNp, order, isActive } = await request.json();
+    const { name, nameNp, slug, description, descriptionNp, order, isActive, showInNavbar } = await request.json();
 
     if (!name || !slug) {
       return apiError("Category name and slug are required", 400);
+    }
+    if (typeof order === "number" && order < 1) {
+      return apiError("Category order must be 1 or greater", 400);
     }
 
     const existingSlug = await prisma.category.findUnique({
@@ -84,8 +88,9 @@ export async function POST(request: NextRequest) {
         slug: slug.trim().toLowerCase(),
         description: description?.trim() || null,
         descriptionNp: descriptionNp?.trim() || null,
-        order: typeof order === "number" ? order : 0,
+        order: typeof order === "number" ? order : 1,
         isActive: typeof isActive === "boolean" ? isActive : true,
+        showInNavbar: typeof showInNavbar === "boolean" ? showInNavbar : true,
       },
     });
 

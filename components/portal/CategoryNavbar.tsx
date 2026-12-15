@@ -63,7 +63,6 @@ export function CategoryNavbar({ categories = [] }: CategoryNavbarProps) {
     return { ne: getFormattedNepaliDate(), en: english };
   });
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const searchWrapRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
 
   const langParam = searchParams.get("lang");
@@ -106,7 +105,7 @@ export function CategoryNavbar({ categories = [] }: CategoryNavbarProps) {
     };
     const onPointer = (e: MouseEvent) => {
       const target = e.target as Node;
-      if (searchWrapRef.current && !searchWrapRef.current.contains(target)) {
+      if (navRef.current && !navRef.current.contains(target)) {
         setSearchOpen(false);
       }
     };
@@ -205,48 +204,28 @@ export function CategoryNavbar({ categories = [] }: CategoryNavbarProps) {
           </div>
 
           <div className="ml-auto flex h-[3.25rem] shrink-0 items-center gap-0.5">
-            <div ref={searchWrapRef} className="relative flex h-[3.25rem] items-center">
-              {searchOpen ? (
-                <form
-                  onSubmit={handleSearch}
-                  className="absolute right-0 top-1/2 z-50 flex h-8 -translate-y-1/2 items-center rounded-sm border border-gray-200 bg-white text-gray-900 shadow-sm"
-                >
-                  <Search className="ml-2 h-3.5 w-3.5 shrink-0 text-gray-400" />
-                  <input
-                    ref={searchInputRef}
-                    type="search"
-                    placeholder={isEnglish ? "Search…" : "खोज्नुहोस्…"}
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-[10.75rem] bg-transparent py-0 pl-1.5 pr-1 text-sm outline-none sm:w-[11.75rem]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearchOpen(false);
-                      setSearchQuery("");
-                    }}
-                    className="inline-flex h-8 w-8 items-center justify-center text-gray-500 hover:text-gray-800"
-                    aria-label={isEnglish ? "Close search" : "बन्द गर्नुहोस्"}
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </form>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setSearchOpen(true);
-                  }}
-                  className="inline-flex h-9 w-9 items-center justify-center text-white hover:bg-black/10"
-                  aria-label={isEnglish ? "Search" : "खोज"}
-                  title={isEnglish ? "Search" : "खोज"}
-                >
-                  <Search className="h-4 w-4" />
-                </button>
-              )}
-            </div>
+            <button
+              type="button"
+              onClick={toggleLanguage}
+              className="inline-flex h-9 min-w-10 items-center justify-center rounded-sm bg-white/20 px-2 text-base font-extrabold text-white hover:bg-white/30"
+              aria-label={isEnglish ? "Switch to Nepali" : "Switch to English"}
+              title={isEnglish ? "Switch to Nepali" : "Switch to English"}
+            >
+              {isEnglish ? "NP" : "EN"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                setSearchOpen((open) => !open);
+              }}
+              className="inline-flex h-9 w-9 items-center justify-center text-white hover:bg-black/10"
+              aria-label={searchOpen ? (isEnglish ? "Close search" : "बन्द गर्नुहोस्") : (isEnglish ? "Search" : "खोज")}
+              title={searchOpen ? (isEnglish ? "Close search" : "बन्द गर्नुहोस्") : (isEnglish ? "Search" : "खोज")}
+              aria-expanded={searchOpen}
+            >
+              {searchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
+            </button>
 
             <button
               type="button"
@@ -262,6 +241,31 @@ export function CategoryNavbar({ categories = [] }: CategoryNavbarProps) {
             </button>
           </div>
         </div>
+        {searchOpen ? (
+          <div className="absolute inset-x-0 top-full z-[60] flex justify-end border-t border-gray-100 bg-white px-6 py-2 text-gray-900 shadow-lg">
+            <form
+              onSubmit={handleSearch}
+              className="flex h-11 w-full max-w-xl items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 px-4 shadow-sm transition focus-within:border-blue-400 focus-within:bg-white"
+            >
+              <Search className="h-5 w-5 shrink-0 text-gray-400" />
+              <input
+                ref={searchInputRef}
+                type="search"
+                placeholder={isEnglish ? "Search news…" : "समाचार खोज्नुहोस्…"}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="min-w-0 flex-1 bg-transparent py-2 text-base outline-none placeholder:text-gray-400"
+              />
+              <button
+                type="submit"
+                className="rounded-md px-5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                style={{ backgroundColor: PORTAL.brand }}
+              >
+                {isEnglish ? "Search" : "खोज्नुहोस्"}
+              </button>
+            </form>
+          </div>
+        ) : null}
       </nav>
 
       <CategorySideDrawer

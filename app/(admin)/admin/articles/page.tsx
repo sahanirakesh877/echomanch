@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import {
   Plus,
@@ -46,7 +47,7 @@ import {
 } from "@/constants/admin-layout";
 import { ArticleStatus, ArticleType, LanguageEdition } from "@prisma/client";
 import { NEPAL_PROVINCES, getProvinceLabel } from "@/constants/provinces";
-import { AU_REGIONS, getAuRegion } from "@/constants/australia-regions";
+import { getAuRegion } from "@/constants/australia-regions";
 
 interface ArticleItem {
   id: string;
@@ -95,25 +96,21 @@ interface CategoryOption {
 
 type SortField = "title" | "views" | "createdAt" | "status";
 
-function readCategoryIdFromUrl() {
-  if (typeof window === "undefined") return "ALL";
-  return new URLSearchParams(window.location.search).get("categoryId")?.trim() || "ALL";
-}
-
-function syncCategoryIdToUrl(categoryId: string) {
+function syncArticleScopeToUrl(categoryId: string, auRegion: string) {
   if (typeof window === "undefined") return;
   const url = new URL(window.location.href);
-  if (!categoryId || categoryId === "ALL") {
-    url.searchParams.delete("categoryId");
-  } else {
-    url.searchParams.set("categoryId", categoryId);
-  }
+  url.searchParams.delete("categoryId");
+  url.searchParams.delete("auRegion");
+  if (categoryId !== "ALL") url.searchParams.set("categoryId", categoryId);
+  if (auRegion !== "ALL") url.searchParams.set("auRegion", auRegion);
   const next = `${url.pathname}${url.search}${url.hash}`;
   window.history.replaceState({}, "", next);
 }
 
 export default function AdminArticlesPage() {
   const queryClient = useQueryClient();
+  const searchParams = useSearchParams();
+  const scopeSearch = searchParams.toString();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [typeFilter, setTypeFilter] = useState<string>("ALL");
@@ -128,22 +125,16 @@ export default function AdminArticlesPage() {
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
 
   useEffect(() => {
-    const fromUrl = readCategoryIdFromUrl();
-    if (fromUrl !== "ALL") {
-      setCategoryFilter(fromUrl);
-    }
-  }, []);
-
-  const setCategory = (id: string) => {
-    setCategoryFilter(id);
+    const params = new URLSearchParams(scopeSearch);
+    setCategoryFilter(params.get("categoryId")?.trim() || "ALL");
+    setAuRegionFilter(params.get("auRegion")?.trim() || "ALL");
     setPage(1);
-    syncCategoryIdToUrl(id);
-  };
+  }, [scopeSearch]);
 
   const { data: categoriesData = [] } = useQuery<CategoryOption[]>({
-    queryKey: ["admin-categories-filter"],
+    queryKey: ["admin-article-categories"],
     queryFn: async () => {
-      const res = await fetch("/api/admin/categories?light=1");
+      const res = await fetch("/api/admin/articles/categories");
       const json = await res.json();
       if (!res.ok) throw new Error("Failed to fetch categories");
       return json.data;
@@ -212,7 +203,8 @@ export default function AdminArticlesPage() {
     onSuccess: () => {
       toast.success("Status updated successfully");
       queryClient.invalidateQueries({ queryKey: ["admin-articles"] });
-      queryClient.invalidateQueries({ queryKey: ["admin-categories-filter"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-article-categories"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-sidebar-article-categories"] });
     },
     onError: (err: Error) => {
       toast.error(err.message);
@@ -231,7 +223,8 @@ export default function AdminArticlesPage() {
     onSuccess: () => {
       toast.success("Article deleted");
       queryClient.invalidateQueries({ queryKey: ["admin-articles"] });
-      queryClient.invalidateQueries({ queryKey: ["admin-categories-filter"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-article-categories"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-sidebar-article-categories"] });
     },
     onError: (err: Error) => {
       toast.error(err.message);
@@ -268,7 +261,8 @@ export default function AdminArticlesPage() {
     setSearch("");
     setStatusFilter("ALL");
     setTypeFilter("ALL");
-    setCategory("ALL");
+    setCategoryFilter("ALL");
+    syncArticleScopeToUrl("ALL", "ALL");
     setTagFilter("ALL");
     setProvinceFilter("ALL");
     setAuRegionFilter("ALL");
@@ -291,14 +285,12 @@ export default function AdminArticlesPage() {
   const summary = data?.summary;
   const filteredHint = isFiltered ? "Matching filters" : "All articles";
   const selectedCategory = categoriesData.find((cat) => cat.id === categoryFilter);
-  const totalCategoryArticles = categoriesData.reduce(
-    (sum, cat) => sum + (cat._count?.articles ?? 0),
-    0
-  );
-  const newArticleHref =
-    categoryFilter !== "ALL"
-      ? `/admin/articles/new?categoryId=${encodeURIComponent(categoryFilter)}`
-      : "/admin/articles/new";
+  const selectedRegion = getAuRegion(auRegionFilter === "ALL" ? null : auRegionFilter);
+  const scopeParams = new URLSearchParams();
+  if (categoryFilter !== "ALL") scopeParams.set("categoryId", categoryFilter);
+  if (auRegionFilter !== "ALL") scopeParams.set("auRegion", auRegionFilter);
+  const scopeQuery = scopeParams.toString();
+  const newArticleHref = `/admin/articles/new${scopeQuery ? `?${scopeQuery}` : ""}`;
 
   const setStatus = (value: string) => {
     setStatusFilter(value);
@@ -339,26 +331,26 @@ export default function AdminArticlesPage() {
     { value: "ARCHIVED", label: "Archived" },
   ];
 
-  const categoryChipClass = (active: boolean) =>
-    `inline-flex h-8 shrink-0 items-center gap-1.5 rounded-sm border px-2.5 text-xs font-medium transition-colors ${
-      active
-        ? "border-[#0C4EA0] bg-[#0C4EA0] text-white"
-        : "border-border/70 bg-background text-foreground hover:border-[#0C4EA0]/40 hover:bg-[#0C4EA0]/5"
-    }`;
+  const editQuery = scopeQuery ? `?${scopeQuery}` : "";
+  const scopeDescription = selectedCategory
+    ? `Showing ${selectedCategory.nameNp || selectedCategory.name}${selectedRegion ? ` · ${selectedRegion.short}` : ""}`
+    : selectedRegion
+      ? `Showing Australia news · ${selectedRegion.name}. Choose a category in the sidebar to add a story.`
+      : "Browse, create, edit, and publish news stories";
 
   return (
     <AdminPageShell
       title="Articles"
-      description="Browse by category, then search or filter to edit and publish"
+      description={scopeDescription}
       onRefresh={() => refetch()}
       isRefreshing={isFetching}
       actions={
-        <Link href={newArticleHref} className={adminBtnPrimary}>
-          <Plus className="h-3.5 w-3.5" />
-          {selectedCategory
-            ? `New in ${selectedCategory.nameNp || selectedCategory.name}`
-            : "New article"}
-        </Link>
+        categoryFilter !== "ALL" ? (
+          <Link href={newArticleHref} className={adminBtnPrimary}>
+            <Plus className="h-3.5 w-3.5" />
+            Add News
+          </Link>
+        ) : null
       }
     >
       <AdminStatsStrip
@@ -405,69 +397,6 @@ export default function AdminArticlesPage() {
           },
         ]}
       />
-
-      <div className={adminPanel}>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 px-3 py-2">
-          <div>
-            <p className="text-xs font-semibold text-foreground">Categories</p>
-            <p className="text-[11px] text-muted-foreground">
-              Click a category to list its articles
-              {selectedCategory
-                ? ` · showing ${selectedCategory.nameNp || selectedCategory.name}`
-                : ""}
-            </p>
-          </div>
-          {categoryFilter !== "ALL" ? (
-            <button type="button" onClick={() => setCategory("ALL")} className={adminBtnGhost}>
-              Clear category
-            </button>
-          ) : null}
-        </div>
-        <div className="flex gap-1.5 overflow-x-auto px-3 py-2.5">
-          <button
-            type="button"
-            onClick={() => setCategory("ALL")}
-            className={categoryChipClass(categoryFilter === "ALL")}
-          >
-            All
-            <span
-              className={`rounded-sm px-1 py-0.5 font-mono text-[10px] tabular-nums ${
-                categoryFilter === "ALL" ? "bg-white/20" : "bg-muted text-muted-foreground"
-              }`}
-            >
-              {totalCategoryArticles}
-            </span>
-          </button>
-          {categoriesData.map((cat) => {
-            const active = categoryFilter === cat.id;
-            const label = cat.nameNp || cat.name;
-            const count = cat._count?.articles ?? 0;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setCategory(cat.id)}
-                className={categoryChipClass(active)}
-                title={cat.nameNp ? `${cat.nameNp} · ${cat.name}` : cat.name}
-              >
-                <span className="max-w-[9rem] truncate">{label}</span>
-                <span
-                  className={`rounded-sm px-1 py-0.5 font-mono text-[10px] tabular-nums ${
-                    active ? "bg-white/20" : "bg-muted text-muted-foreground"
-                  }`}
-                >
-                  {count}
-                </span>
-                {cat.isActive === false ? (
-                  <span className={`text-[10px] ${active ? "text-white/80" : "text-muted-foreground"}`}>
-                    hidden
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-      </div>
 
       <div className={adminToolbarPanel}>
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
@@ -580,22 +509,6 @@ export default function AdminArticlesPage() {
           </select>
 
           <select
-            value={auRegionFilter}
-            onChange={(e) => {
-              setAuRegionFilter(e.target.value);
-              setPage(1);
-            }}
-            className={adminToolbarSelectMd}
-          >
-            <option value="ALL">All AU regions</option>
-            {AU_REGIONS.map((region) => (
-              <option key={region.code} value={region.code}>
-                {region.short} — {region.name}
-              </option>
-            ))}
-          </select>
-
-          <select
             value={languageFilter}
             onChange={(e) => {
               setLanguageFilter(e.target.value);
@@ -632,7 +545,7 @@ export default function AdminArticlesPage() {
             {categoryFilter !== "ALL" ? (
               <Link href={newArticleHref} className={`${adminBtnPrimary} mt-3 inline-flex`}>
                 <Plus className="h-3.5 w-3.5" />
-                Write first article in this category
+                Add News
               </Link>
             ) : isFiltered ? (
               <button type="button" onClick={resetFilters} className={`${adminBtnGhost} mt-2`}>
@@ -733,7 +646,7 @@ export default function AdminArticlesPage() {
                           </div>
                           <p className={`${adminTextTruncate} font-medium text-foreground`}>
                             <Link
-                              href={`/admin/articles/${art.id}/edit`}
+              href={`/admin/articles/${art.id}/edit${editQuery}`}
                               className="hover:text-[#0C4EA0] hover:underline"
                               title="Edit article"
                             >
@@ -743,7 +656,7 @@ export default function AdminArticlesPage() {
                           {art.titleNp ? (
                             <p className={`${adminTextTruncate} text-[11px] text-muted-foreground`}>
                               <Link
-                                href={`/admin/articles/${art.id}/edit`}
+                href={`/admin/articles/${art.id}/edit${editQuery}`}
                                 className="hover:text-[#0C4EA0] hover:underline"
                                 title="Edit article"
                               >
@@ -766,14 +679,9 @@ export default function AdminArticlesPage() {
                       </div>
                     </td>
                     <td className={`${adminTableCell} whitespace-nowrap`}>
-                      <button
-                        type="button"
-                        onClick={() => setCategory(art.category.id)}
-                        className={`${adminBadgeMuted} cursor-pointer hover:border-[#0C4EA0]/40 hover:text-[#0C4EA0]`}
-                        title="Filter by this category"
-                      >
+                      <span className={adminBadgeMuted}>
                         {art.category.nameNp || art.category.name}
-                      </button>
+                      </span>
                     </td>
                     <td className={`${adminTableCell} whitespace-nowrap`}>
                       <span className={adminBadgeMuted}>{formatTypeLabel(art.type)}</span>
@@ -815,7 +723,7 @@ export default function AdminArticlesPage() {
                           <ExternalLink className="h-3.5 w-3.5" />
                         </a>
                         <Link
-                          href={`/admin/articles/${art.id}/edit`}
+                          href={`/admin/articles/${art.id}/edit${editQuery}`}
                           className="inline-flex h-7 w-7 items-center justify-center rounded-sm text-[#0C4EA0] hover:bg-[#0C4EA0]/10"
                           title="Edit"
                         >

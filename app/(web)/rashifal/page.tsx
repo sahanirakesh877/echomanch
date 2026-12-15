@@ -5,7 +5,6 @@ import { resolveLanguageEdition } from "@/lib/language";
 import { editionAlternates, pageTitle, requestHost } from "@/lib/seo";
 import { PortalContainer } from "@/components/portal/SectionHeader";
 import { PORTAL } from "@/constants/portal";
-import { getFormattedNepaliDate } from "@/lib/nepaliDate";
 import { RASHI_LETTERS } from "@/lib/rashifal";
 import { loadRashifalList } from "@/lib/rashifal-server";
 
@@ -37,7 +36,6 @@ export default async function RashifalHubPage({ searchParams }: PageProps) {
   const isEnglish = lang === "en";
   const langQ = isEnglish ? "?lang=en" : "";
   const list = await loadRashifalList();
-  const dateLabel = getFormattedNepaliDate();
 
   return (
     <main className="w-full bg-white pb-14 text-gray-900">
@@ -67,7 +65,6 @@ export default async function RashifalHubPage({ searchParams }: PageProps) {
           />
         </div>
         <p className="mb-5 text-sm leading-snug text-gray-600">
-          {dateLabel} ·{" "}
           {isEnglish
             ? "Choose your rashi for today, weekly, monthly and yearly forecasts."
             : "आजको, साप्ताहिक, मासिक र वार्षिक राशिफल हेर्न आफ्नो राशि छान्नुहोस्।"}

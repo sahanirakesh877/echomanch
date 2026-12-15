@@ -243,10 +243,11 @@ export const getCachedCategories = unstable_cache(
         description: true,
         order: true,
         isActive: true,
+        showInNavbar: true,
       },
       orderBy: [{ order: "asc" }, { createdAt: "desc" }],
     }),
-  ["public-categories-active-v1"],
+  ["public-categories-active-v2"],
   { revalidate: 300, tags: [CACHE_TAGS.categories] }
 );
 
@@ -304,48 +305,26 @@ export const getCachedActiveAds = unstable_cache(
   { revalidate: 120, tags: [CACHE_TAGS.ads] }
 );
 
-export function getCachedBreaking(lang: LanguageEditionType) {
-  return unstable_cache(
-    async () => {
-      const rows = await prisma.article.findMany({
-        where: {
-          isBreaking: true,
-          status: ArticleStatus.PUBLISHED,
-          ...languageEditionWhere(lang),
-        },
-        select: {
-          id: true,
-          title: true,
-          titleNp: true,
-          slug: true,
-        },
-        orderBy: { updatedAt: "desc" },
-        take: 20,
-      });
-
-      return rows
-        .map((item) => {
-          const en = item.title?.trim() || "";
-          const np = item.titleNp?.trim() || "";
-
-          // English edition: only show a real English headline (skip Nepali-only copies).
-          if (lang === "en") {
-            if (!en || (np && en === np)) return null;
-            return { id: item.id, title: en, slug: item.slug };
-          }
-
-          return {
-            id: item.id,
-            title: resolveArticleTitle(item, lang),
-            slug: item.slug,
-          };
-        })
-        .filter((item): item is { id: string; title: string; slug: string } => item != null);
-    },
-    [`public-breaking-${lang}-v3`],
-    { revalidate: 60, tags: [CACHE_TAGS.breaking] }
-  )();
-}
+export const getCachedBreaking = unstable_cache(
+  async () =>
+    prisma.article.findMany({
+      where: {
+        isBreaking: true,
+        status: ArticleStatus.PUBLISHED,
+      },
+      select: {
+        id: true,
+        title: true,
+        titleNp: true,
+        slug: true,
+        languageEdition: true,
+      },
+      orderBy: { updatedAt: "desc" },
+      take: 20,
+    }),
+  ["public-breaking-bilingual-v1"],
+  { revalidate: 60, tags: [CACHE_TAGS.breaking] }
+);
 
 export const getCachedEpapers = unstable_cache(
   async () =>

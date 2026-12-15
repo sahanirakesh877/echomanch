@@ -4,13 +4,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Zap } from "lucide-react";
-import { isEnglishHostname, type LanguageEditionType } from "@/lib/language";
+import { isEnglishHostname, parseLangParam, type LanguageEditionType } from "@/lib/language";
 import { PORTAL } from "@/constants/portal";
 
 interface BreakingItem {
   id: string;
   title: string;
+  titleNp: string | null;
   slug: string;
+  languageEdition: "BOTH" | "NEPALI_ONLY" | "ENGLISH_ONLY";
 }
 
 type RatesBreakingBarProps = {
@@ -23,14 +25,35 @@ type RatesBreakingBarProps = {
 export function RatesBreakingBar({ items = [], lang }: RatesBreakingBarProps) {
   const searchParams = useSearchParams();
   const langParam = searchParams.get("lang");
-  const isEnglish =
-    lang === "en" ||
-    (!lang &&
-      (langParam === "en" ||
-        (typeof window !== "undefined" && isEnglishHostname(window.location.hostname))));
+  const queryLang = parseLangParam(langParam);
+  const isEnglish = queryLang
+    ? queryLang === "en"
+    : lang === "en" ||
+      (!lang && typeof window !== "undefined" && isEnglishHostname(window.location.hostname));
   const langQ = isEnglish ? "?lang=en" : "";
 
-  const breaking = items;
+  const breaking = useMemo(
+    () =>
+      items
+        .filter((item) => {
+          if (isEnglish) {
+            const englishTitle = item.title.trim();
+            const nepaliTitle = item.titleNp?.trim() || "";
+            return (
+              item.languageEdition !== "NEPALI_ONLY" &&
+              englishTitle.length > 0 &&
+              (!nepaliTitle || englishTitle !== nepaliTitle)
+            );
+          }
+          return item.languageEdition !== "ENGLISH_ONLY";
+        })
+        .map((item) => ({
+          ...item,
+          title: isEnglish ? item.title.trim() : item.titleNp?.trim() || item.title,
+        }))
+        .filter((item) => item.title.length > 0),
+    [items, isEnglish]
+  );
 
   const [startIndex, setStartIndex] = useState(0);
   const [paused, setPaused] = useState(false);

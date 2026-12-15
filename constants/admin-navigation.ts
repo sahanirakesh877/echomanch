@@ -26,6 +26,7 @@ import {
   Shield,
   ScrollText,
   UserCircle,
+  MapPin,
 } from "lucide-react";
 
 export type AdminNavStatus = "live" | "partial" | "planned";
@@ -69,7 +70,7 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
     title: "Content",
     items: [
       {
-        label: "Articles",
+        label: "All news",
         href: "/admin/articles",
         icon: FileText,
         status: "live",

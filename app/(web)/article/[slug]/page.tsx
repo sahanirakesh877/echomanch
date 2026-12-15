@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { ArticleStatus, AdSlot, LanguageEdition } from "@prisma/client";
-import { formatTimeAgo, getFormattedNepaliDate } from "@/lib/nepaliDate";
+import { formatTimeAgo } from "@/lib/nepaliDate";
 import { ArticleBodyClient } from "@/components/web/ArticleBodyClient";
 import { CommentsSection } from "@/components/web/CommentsSection";
 import { ArticleViewTracker } from "@/components/portal/ArticleViewTracker";
@@ -258,13 +258,7 @@ export default async function ArticleDetailPage({ params, searchParams }: Articl
                 {articleTitle}
               </h1>
 
-              {articleExcerpt ? (
-                <p className="mt-4 text-base leading-relaxed text-gray-600 sm:text-lg">
-                  {articleExcerpt}
-                </p>
-              ) : null}
-
-              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-gray-500">
+              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-gray-500 sm:text-xs">
                 <Link
                   href={`/author/${article.author.id}${langQuery}`}
                   className="font-semibold hover:underline"
@@ -276,23 +270,21 @@ export default async function ArticleDetailPage({ params, searchParams }: Articl
                   ·
                 </span>
                 <time dateTime={publishedAt.toISOString()}>
-                  {isEnglish
-                    ? publishedAt.toLocaleDateString("en-GB", {
-                        weekday: "short",
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })
-                    : getFormattedNepaliDate(publishedAt)}
+                  {formatTimeAgo(publishedAt, lang)}
                 </time>
                 <span className="text-gray-300" aria-hidden>
                   ·
                 </span>
                 <span>
-                  {article.views.toLocaleString()}{" "}
-                  {isEnglish ? "views" : "पढिएको"}
+                  {article.views.toLocaleString()} {isEnglish ? "views" : "पढिएको"}
                 </span>
               </div>
+
+              {articleExcerpt ? (
+                <p className="mt-3 text-base leading-relaxed text-gray-600 sm:text-lg">
+                  {articleExcerpt}
+                </p>
+              ) : null}
             </header>
 
             {coverSrc ? (

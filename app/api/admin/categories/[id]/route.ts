@@ -13,7 +13,7 @@ export async function PATCH(
     if (auth.error) return auth.error;
 
     const { id } = await params;
-    const { name, nameNp, slug, description, descriptionNp, order, isActive } = await request.json();
+    const { name, nameNp, slug, description, descriptionNp, order, isActive, showInNavbar } = await request.json();
 
     const existingCategory = await prisma.category.findUnique({
       where: { id },
@@ -21,6 +21,10 @@ export async function PATCH(
 
     if (!existingCategory) {
       return apiError("Category not found", 404);
+    }
+
+    if (typeof order === "number" && order < 1) {
+      return apiError("Category order must be 1 or greater", 400);
     }
 
     if (slug && slug !== existingCategory.slug) {
@@ -44,6 +48,7 @@ export async function PATCH(
         }),
         ...(typeof order === "number" && { order }),
         ...(typeof isActive === "boolean" && { isActive }),
+        ...(typeof showInNavbar === "boolean" && { showInNavbar }),
       },
     });
 
