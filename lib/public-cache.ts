@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import type { LanguageEditionType } from "@/lib/language";
 import { languageEditionWhere, resolveArticleTitle } from "@/lib/language";
 import { AU_STATE_CODES, AU_TERRITORY_CODES } from "@/constants/australia-regions";
-import { MAX_EXPANDED_STORIES } from "@/lib/article-display";
+import { HOME_SPOTLIGHT_ARTICLE_LIMIT } from "@/lib/article-display";
 
 export const CACHE_TAGS = {
   categories: "categories",
@@ -38,12 +38,14 @@ const homeArticleSelect = {
   title: true,
   titleNp: true,
   slug: true,
+  type: true,
   excerpt: true,
   excerptNp: true,
   coverImage: true,
   isFeatured: true,
   featuredOrder: true,
   showOnHome: true,
+  showInHomeSpotlight: true,
   homeDisplay: true,
   homeOrder: true,
   views: true,
@@ -113,13 +115,10 @@ async function loadHomePayload(lang: LanguageEditionType) {
       take: 2,
     }),
     prisma.article.findMany({
-      where: {
-        ...whereClause,
-        showOnHome: true,
-      },
+      where: { ...whereClause, showInHomeSpotlight: true },
       select: homeArticleSelect,
-      orderBy: [{ homeOrder: "asc" }, { publishedAt: "desc" }],
-      take: MAX_EXPANDED_STORIES,
+      orderBy: { publishedAt: "desc" },
+      take: HOME_SPOTLIGHT_ARTICLE_LIMIT,
     }),
     prisma.article.findMany({
       where: {
@@ -134,6 +133,7 @@ async function loadHomePayload(lang: LanguageEditionType) {
         title: true,
         titleNp: true,
         slug: true,
+        type: true,
         excerpt: true,
         excerptNp: true,
         createdAt: true,
@@ -226,7 +226,7 @@ async function loadHomePayload(lang: LanguageEditionType) {
 export function getCachedHomePayload(lang: LanguageEditionType) {
   return unstable_cache(
     () => loadHomePayload(lang),
-    [`public-home-payload-v4-${lang}`],
+    [`public-home-payload-v6-${lang}`],
     { revalidate: 60, tags: [CACHE_TAGS.home, CACHE_TAGS.articles] }
   )();
 }
@@ -296,13 +296,14 @@ export const getCachedActiveAds = unstable_cache(
         isActive: true,
         sortOrder: true,
         showAfterArticle: true,
+        durationSeconds: true,
         showOnHome: true,
         showOnArticle: true,
         showOnCategory: true,
       },
       orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
     }),
-  ["public-active-ads-v4"],
+  ["public-active-ads-v5"],
   { revalidate: 120, tags: [CACHE_TAGS.ads] }
 );
 
@@ -318,6 +319,7 @@ export const getCachedBreaking = unstable_cache(
         title: true,
         titleNp: true,
         slug: true,
+        type: true,
         languageEdition: true,
       },
       orderBy: { updatedAt: "desc" },
@@ -529,6 +531,7 @@ const articleSidebarSelect = {
   title: true,
   titleNp: true,
   slug: true,
+  type: true,
   coverImage: true,
   createdAt: true,
 } satisfies Prisma.ArticleSelect;
@@ -601,6 +604,7 @@ const tagArchiveArticleSelect = {
   title: true,
   titleNp: true,
   slug: true,
+  type: true,
   excerpt: true,
   excerptNp: true,
   coverImage: true,
@@ -694,6 +698,7 @@ export function getCachedProvinceArticles(provinceId: number) {
           title: true,
           titleNp: true,
           slug: true,
+          type: true,
           excerpt: true,
           coverImage: true,
           district: true,
@@ -722,6 +727,7 @@ export function getCachedAustraliaIndex(lang: LanguageEditionType) {
           title: true,
           titleNp: true,
           slug: true,
+          type: true,
           coverImage: true,
           auRegion: true,
           createdAt: true,
@@ -751,6 +757,7 @@ export function getCachedAustraliaRegion(
           title: true,
           titleNp: true,
           slug: true,
+          type: true,
           coverImage: true,
           createdAt: true,
         },

@@ -13,6 +13,7 @@ import { PortalImage } from "@/components/portal/PortalImage";
 import type { HomeSpotlightAd } from "@/components/portal/HomeFullWidthAd";
 import { HomeFullWidthAd } from "@/components/portal/HomeFullWidthAd";
 import { PORTAL } from "@/constants/portal";
+import { publicArticleHref } from "@/lib/public-article-url";
 import type { PortalArticleCard } from "@/components/portal/NewsCard";
 
 export type HomeSpotlightArticle = PortalArticleCard & {
@@ -82,7 +83,7 @@ export function HomeSpotlightSection({
       {articles.map((article, index) => {
         const title = resolveArticleTitle(article, lang);
         const excerpt = resolveArticleExcerpt(article, lang);
-        const href = lang === "en" ? `/article/${article.slug}?lang=en` : `/article/${article.slug}`;
+        const href = publicArticleHref(article, lang);
         const withMedia = article.homeDisplay === "TITLE_MEDIA";
         const rawCover = article.coverImage?.trim() || "";
         const hasRealCover =

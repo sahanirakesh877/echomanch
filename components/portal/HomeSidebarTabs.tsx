@@ -7,6 +7,7 @@ import { PortalImage } from "@/components/portal/PortalImage";
 import { PORTAL } from "@/constants/portal";
 import type { PortalArticleCard } from "@/components/portal/NewsCard";
 import { Clock } from "lucide-react";
+import { publicArticleHref } from "@/lib/public-article-url";
 
 type HomeSidebarTabsProps = {
   popular: PortalArticleCard[];
@@ -35,7 +36,7 @@ export function HomeSidebarTabs({ popular, lang }: HomeSidebarTabsProps) {
           items.slice(0, 5).map((art) => {
             const title = resolveArticleTitle(art, lang);
             const category = art.category ? resolveCategoryName(art.category, lang) : null;
-            const href = lang === "en" ? `/article/${art.slug}?lang=en` : `/article/${art.slug}`;
+            const href = publicArticleHref(art, lang);
             const image = optimizeCloudinaryUrl(art.coverImage, "thumbnail") || art.coverImage;
             const when = formatTimeAgo(
               typeof art.createdAt === "string" ? new Date(art.createdAt) : art.createdAt,

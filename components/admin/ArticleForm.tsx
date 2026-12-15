@@ -273,8 +273,10 @@ export function ArticleForm({
   );
   const [isFeatured, setIsFeatured] = useState<boolean>(initialData?.isFeatured || false);
   const [isBreaking, setIsBreaking] = useState<boolean>(initialData?.isBreaking || false);
-  const [showOnHome, setShowOnHome] = useState<boolean>(initialData?.showOnHome || false);
   const [showAds, setShowAds] = useState<boolean>(initialData?.showAds !== false);
+  const [showInHomeSpotlight, setShowInHomeSpotlight] = useState<boolean>(
+    initialData?.showInHomeSpotlight !== false
+  );
   const [homeDisplay, setHomeDisplay] = useState<"TITLE_ONLY" | "TITLE_MEDIA">(
     initialData?.homeDisplay === "TITLE_MEDIA" ? "TITLE_MEDIA" : "TITLE_ONLY"
   );
@@ -328,8 +330,8 @@ export function ArticleForm({
         languageEdition,
         isFeatured,
         isBreaking,
-        showOnHome,
         showAds,
+        showInHomeSpotlight,
         homeDisplay,
         categoryId,
         metaTitle,
@@ -359,8 +361,8 @@ export function ArticleForm({
       languageEdition,
       isFeatured,
       isBreaking,
-      showOnHome,
       showAds,
+      showInHomeSpotlight,
       homeDisplay,
       categoryId,
       metaTitle,
@@ -503,8 +505,8 @@ export function ArticleForm({
       tagIds,
       isFeatured,
       isBreaking,
-      showOnHome,
       showAds,
+      showInHomeSpotlight,
       homeDisplay,
       categoryId,
       metaTitle: metaTitle || undefined,
@@ -835,15 +837,6 @@ export function ArticleForm({
                 <label className="inline-flex cursor-pointer items-center gap-2 text-xs">
                   <input
                     type="checkbox"
-                    checked={showOnHome}
-                    onChange={(e) => setShowOnHome(e.target.checked)}
-                    className="h-4 w-4 rounded-sm border-border accent-[#0C4EA0]"
-                  />
-                  Show on home (spotlight — first row)
-                </label>
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs">
-                  <input
-                    type="checkbox"
                     checked={showAds}
                     onChange={(e) => setShowAds(e.target.checked)}
                     className="h-4 w-4 rounded-sm border-border accent-[#0C4EA0]"
@@ -854,34 +847,44 @@ export function ArticleForm({
               <p className="text-[11px] text-muted-foreground">
                 Uncheck to hide in-article and article sidebar ads for this story only. Home page ads stay as configured.
               </p>
-              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-                <span className="text-[11px] font-semibold text-muted-foreground">
-                  Display layout
-                </span>
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs">
-                  <input
-                    type="radio"
-                    name="homeDisplay"
-                    checked={homeDisplay === "TITLE_ONLY"}
-                    onChange={() => setHomeDisplay("TITLE_ONLY")}
-                    className="accent-[#0C4EA0]"
-                  />
-                  Title only (big title + author/date)
-                </label>
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs">
-                  <input
-                    type="radio"
-                    name="homeDisplay"
-                    checked={homeDisplay === "TITLE_MEDIA"}
-                    onChange={() => setHomeDisplay("TITLE_MEDIA")}
-                    className="accent-[#0C4EA0]"
-                  />
-                  Title + image + excerpt
-                </label>
-              </div>
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium">
+                <input
+                  type="checkbox"
+                  checked={showInHomeSpotlight}
+                  onChange={(e) => setShowInHomeSpotlight(e.target.checked)}
+                  className="h-4 w-4 rounded-sm border-border accent-[#0C4EA0]"
+                />
+                Show in Home Spotlight
+              </label>
+              {showInHomeSpotlight ? (
+                <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+                  <span className="text-[11px] font-semibold text-muted-foreground">
+                    Display layout
+                  </span>
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs">
+                    <input
+                      type="radio"
+                      name="homeDisplay"
+                      checked={homeDisplay === "TITLE_ONLY"}
+                      onChange={() => setHomeDisplay("TITLE_ONLY")}
+                      className="accent-[#0C4EA0]"
+                    />
+                    Title only (big title + author/date)
+                  </label>
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs">
+                    <input
+                      type="radio"
+                      name="homeDisplay"
+                      checked={homeDisplay === "TITLE_MEDIA"}
+                      onChange={() => setHomeDisplay("TITLE_MEDIA")}
+                      className="accent-[#0C4EA0]"
+                    />
+                    Title + image + excerpt
+                  </label>
+                </div>
+              ) : null}
               <p className="text-[11px] text-muted-foreground">
-                Same layout on home spotlight and category pages. Only the first 4
-                stories show large; extras automatically fall back to the compact list.
+                Stories without this option remain published and can appear in Latest News, category pages, and Australia News. The six newest eligible stories fill Home Spotlight.
               </p>
             </div>
           </AdminFormRow>

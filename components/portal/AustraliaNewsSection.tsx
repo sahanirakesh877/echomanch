@@ -8,6 +8,7 @@ import { formatTimeAgo } from "@/lib/nepaliDate";
 import { optimizeCloudinaryUrl } from "@/lib/cloudinary-url";
 import { PortalImage } from "@/components/portal/PortalImage";
 import { PORTAL } from "@/constants/portal";
+import { publicArticleHref } from "@/lib/public-article-url";
 import { SectionHeader } from "@/components/portal/SectionHeader";
 import {
   AU_REGIONS,
@@ -44,7 +45,7 @@ function AuCard({
   size: "large" | "small";
 }) {
   const title = resolveArticleTitle(article, lang);
-  const href = lang === "en" ? `/article/${article.slug}?lang=en` : `/article/${article.slug}`;
+  const href = publicArticleHref(article, lang);
   const image = realCoverUrl(article.coverImage);
   const region = AU_REGIONS.find((r) => r.code === article.auRegion);
   const category = article.category ? resolveCategoryName(article.category, lang) : null;

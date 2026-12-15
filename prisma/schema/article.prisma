@@ -55,6 +55,8 @@ model Article {
   featuredOrder   Int?
   /** Show in homepage spotlight (big title feed). */
   showOnHome      Boolean         @default(false)
+  /** Include in the automatic newest-story homepage spotlight. */
+  showInHomeSpotlight Boolean      @default(true)
   /** TITLE_ONLY = title + author/date; TITLE_MEDIA = + image + excerpt. Used on home + category (first 4 expanded; rest list). */
   homeDisplay     HomeDisplayMode @default(TITLE_ONLY)
   homeOrder       Int?

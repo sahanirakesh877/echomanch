@@ -3,6 +3,8 @@
  * before overflow automatically uses the compact list.
  */
 export const MAX_EXPANDED_STORIES = 4;
+/** Number of newest published articles in the homepage spotlight. */
+export const HOME_SPOTLIGHT_ARTICLE_LIMIT = 6;
 
 /**
  * Split a feed into expanded (spotlight) items and compact list overflow.

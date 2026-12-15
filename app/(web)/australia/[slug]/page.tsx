@@ -20,6 +20,7 @@ import {
 import { optimizeCloudinaryUrl } from "@/lib/cloudinary-url";
 import { PortalImage } from "@/components/portal/PortalImage";
 import { getCachedAustraliaRegion } from "@/lib/public-cache";
+import { publicArticleHref } from "@/lib/public-article-url";
 
 interface AustraliaRegionPageProps {
   params: Promise<{ slug: string }>;
@@ -119,7 +120,7 @@ export default async function AustraliaRegionPage({
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
               {lead ? (
                 <Link
-                  href={`/article/${lead.slug}${langQ}`}
+                  href={publicArticleHref(lead, lang)}
                   className="group relative block min-h-[280px] overflow-hidden bg-neutral-800 sm:min-h-[360px] lg:col-span-8"
                 >
                   {lead.coverImage ? (
@@ -165,7 +166,7 @@ export default async function AustraliaRegionPage({
                   return (
                     <Link
                       key={art.id}
-                      href={`/article/${art.slug}${langQ}`}
+                      href={publicArticleHref(art, lang)}
                       className="group relative block min-h-[170px] flex-1 overflow-hidden bg-neutral-800"
                     >
                       {image ? (
@@ -213,7 +214,7 @@ export default async function AustraliaRegionPage({
                     return (
                       <Link
                         key={art.id}
-                        href={`/article/${art.slug}${langQ}`}
+                        href={publicArticleHref(art, lang)}
                         className="group block space-y-2"
                       >
                         <div className="relative aspect-[16/10] overflow-hidden bg-gray-200">

@@ -27,6 +27,7 @@ import { ArticleAdSlot } from "@/components/portal/ArticleAdSlot";
 import { PORTAL } from "@/constants/portal";
 import { formatTimeAgo } from "@/lib/nepaliDate";
 import { adMatchesSurface } from "@/lib/ad-surfaces";
+import { publicArticleHref } from "@/lib/public-article-url";
 import { safeJsonLd } from "@/lib/json-ld";
 
 interface CategoryPageProps {
@@ -309,7 +310,7 @@ export default async function CategoryArchivePage({ params, searchParams }: Cate
                       return (
                         <li key={art.id}>
                           <Link
-                            href={`/article/${art.slug}${langQuery}`}
+                            href={publicArticleHref(art, lang)}
                             className="group flex gap-3 py-3"
                           >
                             <span

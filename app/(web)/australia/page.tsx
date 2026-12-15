@@ -16,6 +16,7 @@ import {
 import { optimizeCloudinaryUrl } from "@/lib/cloudinary-url";
 import { PortalImage } from "@/components/portal/PortalImage";
 import { getCachedAustraliaIndex } from "@/lib/public-cache";
+import { publicArticleHref } from "@/lib/public-article-url";
 
 interface AustraliaIndexProps {
   searchParams: Promise<{ lang?: string }>;
@@ -98,7 +99,7 @@ export default async function AustraliaIndexPage({ searchParams }: AustraliaInde
               return (
                 <li key={art.id}>
                   <Link
-                    href={`/article/${art.slug}${langQ}`}
+                    href={publicArticleHref(art, lang)}
                     className="group flex gap-4 py-4"
                   >
                     {thumb ? (

@@ -6,12 +6,14 @@ import { useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Zap } from "lucide-react";
 import { isEnglishHostname, parseLangParam, type LanguageEditionType } from "@/lib/language";
 import { PORTAL } from "@/constants/portal";
+import { publicArticleHref } from "@/lib/public-article-url";
 
 interface BreakingItem {
   id: string;
   title: string;
   titleNp: string | null;
   slug: string;
+  type?: string | null;
   languageEdition: "BOTH" | "NEPALI_ONLY" | "ENGLISH_ONLY";
 }
 
@@ -128,7 +130,11 @@ export function RatesBreakingBar({ items = [], lang }: RatesBreakingBarProps) {
   const track = (
     <>
       {ordered.map((item) => (
-        <Link key={`${tickKey}-${item.id}-a`} href={`/article/${item.slug}${langQ}`} className={linkClass}>
+        <Link
+          key={`${tickKey}-${item.id}-a`}
+          href={publicArticleHref(item, isEnglish ? "en" : "ne")}
+          className={linkClass}
+        >
           <ChevronRight className="h-3 w-3 shrink-0 text-gray-400" aria-hidden />
           {item.title}
         </Link>
@@ -136,7 +142,7 @@ export function RatesBreakingBar({ items = [], lang }: RatesBreakingBarProps) {
       {ordered.map((item) => (
         <Link
           key={`${tickKey}-${item.id}-b`}
-          href={`/article/${item.slug}${langQ}`}
+          href={publicArticleHref(item, isEnglish ? "en" : "ne")}
           className={linkClass}
           aria-hidden
           tabIndex={-1}
@@ -168,7 +174,7 @@ export function RatesBreakingBar({ items = [], lang }: RatesBreakingBarProps) {
         >
           {breaking.length === 1 ? (
             <Link
-              href={`/article/${breaking[0].slug}${langQ}`}
+              href={publicArticleHref(breaking[0], isEnglish ? "en" : "ne")}
               className="inline-flex max-w-full items-center gap-1 truncate py-0.5 text-[11px] font-medium leading-normal text-gray-900 hover:underline sm:gap-1.5 sm:text-xs"
               title={breaking[0].title}
             >

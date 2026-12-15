@@ -63,6 +63,11 @@ export async function PATCH(
           Number.isFinite(body.showAfterArticle) && {
             showAfterArticle: Math.max(1, Math.trunc(body.showAfterArticle)),
           }),
+        ...(body.durationSeconds !== undefined &&
+          typeof body.durationSeconds === "number" &&
+          Number.isFinite(body.durationSeconds) && {
+            durationSeconds: Math.min(10, Math.max(2, Math.trunc(body.durationSeconds))),
+          }),
       },
     });
 

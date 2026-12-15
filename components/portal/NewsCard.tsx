@@ -10,12 +10,14 @@ import { formatTimeAgo } from "@/lib/nepaliDate";
 import { optimizeCloudinaryUrl } from "@/lib/cloudinary-url";
 import { PortalImage } from "@/components/portal/PortalImage";
 import { PORTAL } from "@/constants/portal";
+import { publicArticleHref } from "@/lib/public-article-url";
 
 export type PortalArticleCard = {
   id: string;
   title: string;
   titleNp?: string | null;
   slug: string;
+  type?: string | null;
   excerpt?: string | null;
   excerptNp?: string | null;
   coverImage?: string | null;
@@ -42,10 +44,6 @@ type NewsCardProps = {
   className?: string;
 };
 
-function articleHref(slug: string, lang: LanguageEditionType) {
-  return lang === "en" ? `/article/${slug}?lang=en` : `/article/${slug}`;
-}
-
 export function NewsCard({
   article,
   lang,
@@ -61,7 +59,7 @@ export function NewsCard({
   const excerpt = resolveArticleExcerpt(article, lang);
   const category = article.category ? resolveCategoryName(article.category, lang) : null;
   const label = badge || category;
-  const href = articleHref(article.slug, lang);
+  const href = publicArticleHref(article, lang);
   const image =
     optimizeCloudinaryUrl(
       article.coverImage,

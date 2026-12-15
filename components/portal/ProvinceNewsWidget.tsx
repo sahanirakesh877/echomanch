@@ -10,6 +10,7 @@ import { PortalImage } from "@/components/portal/PortalImage";
 import { PORTAL } from "@/constants/portal";
 import { SectionHeader } from "@/components/portal/SectionHeader";
 import { PROVINCES } from "@/constants/provinces";
+import { publicArticleHref } from "@/lib/public-article-url";
 
 export { PROVINCES };
 
@@ -18,6 +19,7 @@ type ProvinceArticle = {
   title: string;
   titleNp?: string | null;
   slug: string;
+  type?: string | null;
   coverImage?: string | null;
   province?: number | null;
   district?: string | null;
@@ -78,7 +80,7 @@ export function ProvinceNewsWidget({ articles, lang = "ne" }: ProvinceNewsWidget
             return (
               <Link
                 key={art.id}
-                href={`/article/${art.slug}${langQ}`}
+                href={publicArticleHref(art, lang)}
                 className="group flex gap-3 border border-gray-200 p-3 hover:border-gray-300 hover:bg-gray-50"
               >
                 <div className="relative h-16 w-20 shrink-0 overflow-hidden bg-gray-200">

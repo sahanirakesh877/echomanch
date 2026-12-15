@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { headers } from "next/headers";
-import { ArticleStatus, AdSlot, LanguageEdition } from "@prisma/client";
+import { ArticleStatus, ArticleType, AdSlot, LanguageEdition } from "@prisma/client";
 import { formatTimeAgo } from "@/lib/nepaliDate";
 import { ArticleBodyClient } from "@/components/web/ArticleBodyClient";
 import { CommentsSection } from "@/components/web/CommentsSection";
@@ -46,6 +46,7 @@ import { enhanceArticleBodyHtml } from "@/lib/enhance-article-html";
 import { sanitizeArticleHtml } from "@/lib/sanitize-html";
 import { adMatchesSurface } from "@/lib/ad-surfaces";
 import { safeJsonLd } from "@/lib/json-ld";
+import { publicArticleHref } from "@/lib/public-article-url";
 
 interface ArticlePageProps {
   params: Promise<{ slug: string }>;
@@ -285,6 +286,14 @@ export default async function ArticleDetailPage({ params, searchParams }: Articl
                   {articleExcerpt}
                 </p>
               ) : null}
+              {article.type === ArticleType.LIVE ? (
+                <Link
+                  href={`/live/${article.slug}${langQuery}`}
+                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-rose-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-rose-700"
+                >
+                  {isEnglish ? "Follow live updates" : "प्रत्यक्ष अपडेट हेर्नुहोस्"}
+                </Link>
+              ) : null}
             </header>
 
             {coverSrc ? (
@@ -345,7 +354,7 @@ export default async function ArticleDetailPage({ params, searchParams }: Articl
                     return (
                       <li key={rel.id}>
                         <Link
-                          href={`/article/${rel.slug}${langQuery}`}
+                          href={publicArticleHref(rel, lang)}
                           className="group flex gap-4 py-4"
                         >
                           {thumb ? (
@@ -386,7 +395,6 @@ export default async function ArticleDetailPage({ params, searchParams }: Articl
                 latest={latestArticles}
                 trending={trendingArticles}
                 lang={lang}
-                langQuery={langQuery}
                 path={articlePath}
                 adsTop={sidebarAdsTop}
                 adsBottom={sidebarAdsBottom}

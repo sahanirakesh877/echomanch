@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Home, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { CategorySideDrawer } from "@/components/portal/CategorySideDrawer";
 import { isEnglishHostname } from "@/lib/language";
 import { getFormattedNepaliDate } from "@/lib/nepaliDate";
@@ -164,7 +164,6 @@ export function CategoryNavbar({ categories = [] }: CategoryNavbarProps) {
                 className={itemClass(pathname === "/")}
                 style={activeStyle(pathname === "/")}
               >
-                <Home className="h-5 w-5 shrink-0 lg:h-[1.35rem] lg:w-[1.35rem]" />
                 <span className="inline-flex items-center leading-[1.45]">
                   {isEnglish ? "Home" : "गृह"}
                 </span>

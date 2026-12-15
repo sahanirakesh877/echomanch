@@ -16,6 +16,7 @@ import { PORTAL } from "@/constants/portal";
 import { formatTimeAgo } from "@/lib/nepaliDate";
 import { getCachedActiveAds, getCachedTagArchive } from "@/lib/public-cache";
 import { adMatchesSurface } from "@/lib/ad-surfaces";
+import { publicArticleHref } from "@/lib/public-article-url";
 
 interface TagPageProps {
   params: Promise<{ slug: string }>;
@@ -209,7 +210,7 @@ export default async function TagArchivePage({ params, searchParams }: TagPagePr
                   {popular.map((art, index) => (
                     <li key={art.id}>
                       <Link
-                        href={`/article/${art.slug}${langQuery}`}
+                        href={publicArticleHref(art, lang)}
                         className="group flex gap-3 py-3"
                       >
                         <span

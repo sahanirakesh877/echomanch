@@ -22,6 +22,7 @@ export type ArticleInput = {
   isFeatured?: boolean;
   isBreaking?: boolean;
   showOnHome?: boolean;
+  showInHomeSpotlight?: boolean;
   showAds?: boolean;
   homeDisplay?: HomeDisplayMode;
   categoryId?: string;
@@ -223,6 +224,8 @@ export function validateArticleCreate(body: unknown): ArticleValidationResult {
       isFeatured: Boolean(input.isFeatured),
       isBreaking: Boolean(input.isBreaking),
       showOnHome: Boolean(input.showOnHome),
+      showInHomeSpotlight:
+        input.showInHomeSpotlight === undefined ? true : Boolean(input.showInHomeSpotlight),
       showAds: input.showAds === undefined ? true : Boolean(input.showAds),
       homeDisplay:
         typeof input.homeDisplay === "string" &&
@@ -328,6 +331,9 @@ export function validateArticleUpdate(body: unknown): ArticleValidationResult {
   if (input.isFeatured !== undefined) data.isFeatured = Boolean(input.isFeatured);
   if (input.isBreaking !== undefined) data.isBreaking = Boolean(input.isBreaking);
   if (input.showOnHome !== undefined) data.showOnHome = Boolean(input.showOnHome);
+  if (input.showInHomeSpotlight !== undefined) {
+    data.showInHomeSpotlight = Boolean(input.showInHomeSpotlight);
+  }
   if (input.showAds !== undefined) data.showAds = Boolean(input.showAds);
   if (input.homeDisplay !== undefined) {
     if (

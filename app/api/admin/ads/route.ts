@@ -48,6 +48,7 @@ export async function GET(request: NextRequest) {
           isActive: true,
           sortOrder: true,
           showAfterArticle: true,
+          durationSeconds: true,
           showOnHome: true,
           showOnArticle: true,
           showOnCategory: true,
@@ -86,6 +87,7 @@ export async function POST(request: NextRequest) {
       isActive,
       sortOrder,
       showAfterArticle,
+      durationSeconds,
       showOnHome,
       showOnArticle,
       showOnCategory,
@@ -123,6 +125,10 @@ export async function POST(request: NextRequest) {
           typeof showAfterArticle === "number" && Number.isFinite(showAfterArticle)
             ? Math.max(1, Math.trunc(showAfterArticle))
             : 1,
+        durationSeconds:
+          typeof durationSeconds === "number" && Number.isFinite(durationSeconds)
+            ? Math.min(10, Math.max(2, Math.trunc(durationSeconds)))
+            : 4,
         showOnHome: parseSurfaceFlag(showOnHome, defaults.showOnHome),
         showOnArticle: parseSurfaceFlag(showOnArticle, defaults.showOnArticle),
         showOnCategory: parseSurfaceFlag(showOnCategory, defaults.showOnCategory),

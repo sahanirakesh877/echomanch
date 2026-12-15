@@ -21,7 +21,7 @@ import { OpinionSection } from "@/components/portal/OpinionSection";
 import { LatestNewsSection } from "@/components/portal/LatestNewsSection";
 import { HomeSpotlightSection } from "@/components/portal/HomeSpotlightSection";
 import { PortalContainer, SectionHeader } from "@/components/portal/SectionHeader";
-import { splitExpandedAndList } from "@/lib/article-display";
+import { HOME_SPOTLIGHT_ARTICLE_LIMIT, splitExpandedAndList } from "@/lib/article-display";
 import {
   getCachedActiveAds,
   getCachedEpapers,
@@ -175,7 +175,10 @@ export default async function WebHome({ searchParams }: WebHomeProps) {
     auTerritoryArticles,
   } = home;
 
-  const { expanded: homeSpotlightArticles } = splitExpandedAndList(homeSpotlightRaw);
+  const { expanded: homeSpotlightArticles } = splitExpandedAndList(
+    homeSpotlightRaw,
+    HOME_SPOTLIGHT_ARTICLE_LIMIT
+  );
 
   const sidebarAdsTop = activeAds
     .filter((a) => a.slot === "SIDEBAR_TOP" && a.isActive !== false && adMatchesSurface(a, "home"))
@@ -187,17 +190,26 @@ export default async function WebHome({ searchParams }: WebHomeProps) {
     .filter((a) => a.slot === "HOME_SPOTLIGHT" && a.isActive !== false && adMatchesSurface(a, "home"))
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
 
-  const featured = featuredArticles;
-  const featuredIds = new Set(featured.map((a) => a.id));
-  const mainStories = (
-    featured.length >= 2
-      ? featured
-      : [...featured, ...publishedArticles.filter((a) => !featuredIds.has(a.id))]
-  ).slice(0, 2);
-  const mainIds = new Set(mainStories.map((a) => a.id));
-  const rest = publishedArticles.filter((a) => !mainIds.has(a.id));
+  const spotlightIds = new Set(homeSpotlightArticles.map((article) => article.id));
+  const mainLeadStories = featuredArticles.filter(
+    (article) => !spotlightIds.has(article.id)
+  );
+  const mainLeadIds = new Set(mainLeadStories.map((article) => article.id));
+  const latestBelow = publishedArticles
+    .filter((article) => !spotlightIds.has(article.id) && !mainLeadIds.has(article.id))
+    .slice(0, 6);
+  const featuredIds = new Set(featuredArticles.map((article) => article.id));
+  const latestIds = new Set(latestBelow.map((article) => article.id));
+  const mainStories = [
+    ...mainLeadStories,
+    ...publishedArticles.filter(
+      (article) =>
+        !featuredIds.has(article.id) &&
+        !spotlightIds.has(article.id) &&
+        !latestIds.has(article.id)
+    ),
+  ].slice(0, 2);
   const popularSidebar = popularArticles.slice(0, 5);
-  const latestBelow = rest.slice(0, 6);
 
   // One LCP candidate: spotlight wins when present; otherwise first main story.
   const spotlightOwnsLcp = homeSpotlightArticles.length > 0;

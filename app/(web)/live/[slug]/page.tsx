@@ -21,6 +21,7 @@ interface LiveArticleDetail {
   titleNp?: string | null;
   slug: string;
   excerpt?: string | null;
+  excerptNp?: string | null;
   coverImage?: string | null;
   createdAt: string;
   author: {
@@ -45,7 +46,7 @@ export default function LiveCoveragePage() {
 
   const fetchLiveBlog = useCallback(async () => {
     try {
-      const res = await fetch(`/api/articles/${slug}`);
+      const res = await fetch(`/api/articles/${slug}${isEnglish ? "?lang=en" : ""}`);
       const json = await res.json();
       if (json.success && json.data) {
         setArticle(json.data);
@@ -57,12 +58,12 @@ export default function LiveCoveragePage() {
       setLoading(false);
       setIsRefreshing(false);
     }
-  }, [slug]);
+  }, [slug, isEnglish]);
 
   const pollLiveUpdates = useCallback(async () => {
     try {
       setIsRefreshing(true);
-      const res = await fetch(`/api/articles/${slug}/live-updates`);
+      const res = await fetch(`/api/articles/${slug}/live-updates${isEnglish ? "?lang=en" : ""}`);
       const json = await res.json();
       if (json.success && json.data?.liveUpdates) {
         setArticle((prev) =>
@@ -77,7 +78,7 @@ export default function LiveCoveragePage() {
     } finally {
       setIsRefreshing(false);
     }
-  }, [slug]);
+  }, [slug, isEnglish]);
 
   useEffect(() => {
     if (!slug) return;
@@ -85,7 +86,7 @@ export default function LiveCoveragePage() {
 
     async function loadLiveBlog() {
       try {
-        const res = await fetch(`/api/articles/${slug}`);
+        const res = await fetch(`/api/articles/${slug}${isEnglish ? "?lang=en" : ""}`);
         const json = await res.json();
         if (!ignore && json.success && json.data) {
           setArticle(json.data);
@@ -109,13 +110,13 @@ export default function LiveCoveragePage() {
       ignore = true;
       clearInterval(interval);
     };
-  }, [slug, pollLiveUpdates]);
+  }, [slug, pollLiveUpdates, isEnglish]);
 
   if (loading) {
     return (
       <main className="max-w-4xl mx-auto px-4 py-12 text-center text-muted-foreground">
         <Radio className="h-8 w-8 animate-pulse text-[#027081] mx-auto mb-2" />
-        <p>प्रत्यक्ष समाचार अपडेट लोड हुँदैछ...</p>
+        <p>{isEnglish ? "Loading live coverage…" : "प्रत्यक्ष समाचार अपडेट लोड हुँदैछ..."}</p>
       </main>
     );
   }
@@ -123,17 +124,20 @@ export default function LiveCoveragePage() {
   if (!article) {
     return (
       <main className="max-w-4xl mx-auto px-4 py-12 text-center text-muted-foreground">
-        <p>लाइभ समाचार भेटिएन।</p>
+        <p>{isEnglish ? "Live coverage was not found." : "लाइभ समाचार भेटिएन।"}</p>
         <Link href="/" className="text-[#027081] font-bold underline mt-2 block">
-          गृहपृष्ठमा फर्कनुहोस्
+          {isEnglish ? "Return to home" : "गृहपृष्ठमा फर्कनुहोस्"}
         </Link>
       </main>
     );
   }
 
-  const title = article.titleNp || article.title;
+  const title = isEnglish ? article.title : article.titleNp || article.title;
+  const excerpt = isEnglish ? article.excerpt || article.excerptNp : article.excerptNp || article.excerpt;
   const liveUpdatesCount = article.liveUpdates?.length ?? 0;
-  const liveStatus = isRefreshing ? "ताजा पार्दै…" : "प्रत्यक्ष";
+  const liveStatus = isEnglish
+    ? isRefreshing ? "Refreshing…" : "Live"
+    : isRefreshing ? "ताजा पार्दै…" : "प्रत्यक्ष";
 
   return (
     <main className="w-full bg-background pb-16">
@@ -142,7 +146,7 @@ export default function LiveCoveragePage() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="rounded-full bg-rose-600 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-white">
-                ब्रेकिङ अलर्ट
+                {isEnglish ? "Breaking alert" : "ब्रेकिङ अलर्ट"}
               </span>
               <span className="rounded-full border border-rose-200 bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-rose-700">
                 {liveStatus}
@@ -153,15 +157,15 @@ export default function LiveCoveragePage() {
             </span>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-foreground">
-            {article.excerpt || "प्रत्यक्ष कभरेज घटनाक्रमअनुसार निरन्तर अद्यावधिक हुँदैछ।"}
+            {excerpt || (isEnglish ? "This live coverage is updated as events develop." : "प्रत्यक्ष कभरेज घटनाक्रमअनुसार निरन्तर अद्यावधिक हुँदैछ।")}
           </p>
         </div>
 
         {/* Breadcrumb */}
         <nav className="flex items-center space-x-2 text-xs font-semibold text-muted-foreground border-b border-border/40 pb-3">
-          <Link href="/" className="hover:text-[#027081]">गृह</Link>
+          <Link href={isEnglish ? "/?lang=en" : "/"} className="hover:text-[#027081]">{isEnglish ? "Home" : "गृह"}</Link>
           <ChevronRight className="h-3 w-3" />
-          <span className="text-[#027081] font-bold">प्रत्यक्ष प्रसारण</span>
+          <span className="text-[#027081] font-bold">{isEnglish ? "Live coverage" : "प्रत्यक्ष प्रसारण"}</span>
         </nav>
 
         {/* Live Blog Banner Header */}
@@ -169,7 +173,7 @@ export default function LiveCoveragePage() {
           <div className="flex items-center justify-between">
             <div className="inline-flex items-center space-x-2 bg-rose-600 text-white px-3 py-1 rounded-full text-xs font-extrabold shadow-sm">
               <Radio className="h-3.5 w-3.5 animate-pulse" />
-              <span>प्रत्यक्ष कभरेज</span>
+              <span>{isEnglish ? "Live coverage" : "प्रत्यक्ष कभरेज"}</span>
             </div>
 
             <button
@@ -181,7 +185,7 @@ export default function LiveCoveragePage() {
               className="flex items-center space-x-1.5 text-xs text-[#027081] hover:underline font-bold cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
-              <span>ताजा पार्नुहोस्</span>
+              <span>{isEnglish ? "Refresh" : "ताजा पार्नुहोस्"}</span>
             </button>
           </div>
 
@@ -189,23 +193,23 @@ export default function LiveCoveragePage() {
             {title}
           </h1>
 
-          {article.excerpt && (
+          {excerpt && (
             <p className="text-base sm:text-lg text-muted-foreground font-serif leading-relaxed">
-              {article.excerpt}
+              {excerpt}
             </p>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3">
             <div className="rounded-xl border border-border bg-muted/20 p-3">
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">स्थिति</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{isEnglish ? "Status" : "स्थिति"}</p>
               <p className="mt-1 text-base font-extrabold text-[#027081]">{liveStatus}</p>
             </div>
             <div className="rounded-xl border border-border bg-muted/20 p-3">
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">अपडेट</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{isEnglish ? "Updates" : "अपडेट"}</p>
               <p className="mt-1 text-base font-extrabold text-[#027081]">{liveUpdatesCount}</p>
             </div>
             <div className="rounded-xl border border-border bg-muted/20 p-3">
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">अन्तिम अपडेट</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{isEnglish ? "Last update" : "अन्तिम अपडेट"}</p>
               <p className="mt-1 text-base font-extrabold text-[#027081]">{formatTimeAgo(lastUpdated, lang)}</p>
             </div>
           </div>
@@ -213,12 +217,12 @@ export default function LiveCoveragePage() {
           <div className="flex items-center space-x-4 text-xs text-muted-foreground font-mono pt-2">
             <span className="flex items-center gap-1 text-foreground font-bold">
               <User className="h-3.5 w-3.5 text-[#027081]" />
-              <span>{article.author.name || "सम्पादकीय टोली"}</span>
+              <span>{article.author.name || (isEnglish ? "Editorial team" : "सम्पादकीय टोली")}</span>
             </span>
             <span>•</span>
             <span className="flex items-center gap-1">
               <Clock className="h-3.5 w-3.5 text-[#027081]" />
-              <span>अन्तिम अपडेट: {lastUpdated.toLocaleTimeString("ne-NP")}</span>
+              <span>{isEnglish ? "Last updated:" : "अन्तिम अपडेट:"} {lastUpdated.toLocaleTimeString(isEnglish ? "en-US" : "ne-NP")}</span>
             </span>
           </div>
         </header>
@@ -227,13 +231,13 @@ export default function LiveCoveragePage() {
           <div className="flex items-center justify-between border-b border-border/60 pb-3">
             <div className="flex items-center gap-2">
               <span className="rounded-full bg-[#027081]/10 px-2 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-[#027081]">
-                विशेष कभरेज
+                {isEnglish ? "Special coverage" : "विशेष कभरेज"}
               </span>
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">लाइभ डेस्क</span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{isEnglish ? "Live desk" : "लाइभ डेस्क"}</span>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            यो कभरेज वास्तविक समयमा अद्यावधिक हुँदैछ। प्रमाणित नयाँ विकासक्रम टाइमलाइनको माथि थपिन्छ।
+            {isEnglish ? "This coverage is updated in real time. Verified developments appear at the top of the timeline." : "यो कभरेज वास्तविक समयमा अद्यावधिक हुँदैछ। प्रमाणित नयाँ विकासक्रम टाइमलाइनको माथि थपिन्छ।"}
           </p>
         </section>
 
@@ -249,7 +253,7 @@ export default function LiveCoveragePage() {
         <section className="space-y-6 pt-4">
           <h3 className="text-xl font-extrabold text-foreground font-serif border-b-2 border-[#027081] pb-2 flex items-center gap-2">
             <Clock className="h-5 w-5 text-[#027081]" />
-            <span>अद्यावधिक समाचार टाइमलाइन</span>
+            <span>{isEnglish ? "Live update timeline" : "अद्यावधिक समाचार टाइमलाइन"}</span>
           </h3>
 
           {article.liveUpdates && article.liveUpdates.length > 0 ? (
@@ -279,7 +283,7 @@ export default function LiveCoveragePage() {
             </div>
           ) : (
             <div className="p-8 text-center border border-dashed rounded-xl text-muted-foreground">
-              प्रत्यक्ष अपडेटहरू पोस्ट गरिँदैछन्। केही क्षणमा पुनः हेर्नुहोस्।
+              {isEnglish ? "Updates are being prepared. Please check back shortly." : "प्रत्यक्ष अपडेटहरू पोस्ट गरिँदैछन्। केही क्षणमा पुनः हेर्नुहोस्."}
             </div>
           )}
         </section>

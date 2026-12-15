@@ -8,6 +8,7 @@ import { PROVINCES } from "@/constants/provinces";
 import { resolveLanguageEdition } from "@/lib/language";
 import { editionAlternates, pageTitle, requestHost } from "@/lib/seo";
 import { getCachedProvinceArticles } from "@/lib/public-cache";
+import { publicArticleHref } from "@/lib/public-article-url";
 
 interface ProvincePageProps {
   params: Promise<{ slug: string }>;
@@ -127,7 +128,7 @@ export default async function ProvinceArchivePage({ params, searchParams }: Prov
                     </span>
 
                     <h2 className="text-base font-bold text-foreground group-hover:text-[#027081] transition-colors leading-snug font-serif">
-                      <Link href={`/article/${art.slug}${isEnglish ? "?lang=en" : ""}`}>
+                      <Link href={publicArticleHref(art, lang)}>
                         {isEnglish ? art.title || art.titleNp : art.titleNp || art.title}
                       </Link>
                     </h2>

@@ -1,6 +1,8 @@
 enum AdSlot {
   /** Full-width, natural-height banner above the site header. */
   MAIN_TOP
+  /** Full-screen entry ad shown once per browsing session. */
+  INTERSTITIAL
   HEADER_LEADERBOARD
   SIDEBAR_TOP
   SIDEBAR_BOTTOM
@@ -28,6 +30,8 @@ model Ad {
   sortOrder   Int      @default(0)
   /** Home spotlight ads are inserted after this many expanded homepage articles. */
   showAfterArticle Int @default(1)
+  /** Entry interstitial visible duration in seconds. */
+  durationSeconds Int @default(4)
   clicks      Int      @default(0)
   impressions Int      @default(0)
   createdAt   DateTime @default(now())

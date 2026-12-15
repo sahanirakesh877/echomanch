@@ -21,10 +21,11 @@ export function slotUsesPageSurfaces(slot: AdSlot | string): boolean {
   );
 }
 
-/** Filter ads for a page surface. Main top / header / sticky / home spotlight ignore surface flags. */
+/** Filter ads for a page surface. Global placements ignore surface flags. */
 export function adMatchesSurface(ad: AdWithSurfaces, surface: AdSurface): boolean {
   const slot = ad.slot;
 
+  if (slot === AdSlot.INTERSTITIAL || slot === "INTERSTITIAL") return true;
   if (slot === AdSlot.MAIN_TOP || slot === "MAIN_TOP") return true;
   if (slot === AdSlot.HEADER_LEADERBOARD || slot === "HEADER_LEADERBOARD") return true;
   if (slot === AdSlot.STICKY_FOOTER || slot === "STICKY_FOOTER") return true;
@@ -58,6 +59,8 @@ export function defaultSurfacesForSlot(slot: AdSlot | string): {
     slot === "HEADER_LEADERBOARD" ||
     slot === AdSlot.MAIN_TOP ||
     slot === "MAIN_TOP" ||
+    slot === AdSlot.INTERSTITIAL ||
+    slot === "INTERSTITIAL" ||
     slot === AdSlot.STICKY_FOOTER ||
     slot === "STICKY_FOOTER"
   ) {
@@ -69,6 +72,7 @@ export function defaultSurfacesForSlot(slot: AdSlot | string): {
 
 export const SLOT_WHERE: Record<AdSlot, string> = {
   MAIN_TOP: "Every page (HD banner in site container above header)",
+  INTERSTITIAL: "Once per tab session (full-screen, auto closes after 2.5 seconds)",
   HEADER_LEADERBOARD: "Every page (beside logo)",
   SIDEBAR_TOP: "Sidebar · choose pages below",
   SIDEBAR_BOTTOM: "Sidebar · choose pages below",

@@ -3,12 +3,12 @@
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Code, ExternalLink, ImageIcon, Pencil, Plus, Search, Trash2, X, ChevronUp, ChevronDown } from "lucide-react";
+import { Code, ExternalLink, ImageIcon, Loader2, Pencil, Plus, Search, Trash2, X, ChevronUp, ChevronDown } from "lucide-react";
 import { AdSlot } from "@prisma/client";
 import { AdminPageShell } from "@/components/admin/AdminPageShell";
 import { AdminStatsStrip } from "@/components/admin/content";
 import { DualImagePicker } from "@/components/admin/DualImagePicker";
-import { MAX_EXPANDED_STORIES } from "@/lib/article-display";
+import { HOME_SPOTLIGHT_ARTICLE_LIMIT } from "@/lib/article-display";
 import {
   adminBadge,
   adminBadgeMuted,
@@ -44,6 +44,7 @@ interface AdItem {
   isActive: boolean;
   sortOrder: number;
   showAfterArticle: number;
+  durationSeconds: number;
   showOnHome: boolean;
   showOnArticle: boolean;
   showOnCategory: boolean;
@@ -54,6 +55,7 @@ interface AdItem {
 
 const SLOT_LABELS: Record<AdSlot, string> = {
   MAIN_TOP: "Main top banner",
+  INTERSTITIAL: "Entry interstitial",
   HEADER_LEADERBOARD: "Header banner",
   SIDEBAR_TOP: "Sidebar top",
   SIDEBAR_BOTTOM: "Sidebar bottom",
@@ -65,6 +67,7 @@ const SLOT_LABELS: Record<AdSlot, string> = {
 /** Recommended banner size per placement (width*height). */
 const SLOT_SIZES: Record<AdSlot, string> = {
   MAIN_TOP: "HD · container width · height auto",
+  INTERSTITIAL: "Responsive · centered · auto height",
   HEADER_LEADERBOARD: "728×90",
   SIDEBAR_TOP: "300×250",
   SIDEBAR_BOTTOM: "300×250",
@@ -89,6 +92,7 @@ export default function AdminAdsPage() {
   const [isActive, setIsActive] = useState(true);
   const [sortOrder, setSortOrder] = useState(0);
   const [showAfterArticle, setShowAfterArticle] = useState(1);
+  const [durationSeconds, setDurationSeconds] = useState(4);
   const [showOnHome, setShowOnHome] = useState(true);
   const [showOnArticle, setShowOnArticle] = useState(true);
   const [showOnCategory, setShowOnCategory] = useState(true);
@@ -193,6 +197,7 @@ export default function AdminAdsPage() {
     setScriptCode("");
     setIsActive(true);
     setShowAfterArticle(1);
+    setDurationSeconds(4);
     const defaults = defaultSurfacesForSlot(AdSlot.MAIN_TOP);
     setShowOnHome(defaults.showOnHome);
     setShowOnArticle(defaults.showOnArticle);
@@ -214,6 +219,7 @@ export default function AdminAdsPage() {
     setIsActive(ad.isActive);
     setSortOrder(ad.sortOrder ?? 0);
     setShowAfterArticle(ad.showAfterArticle ?? 1);
+    setDurationSeconds(ad.durationSeconds ?? 4);
     setShowOnHome(ad.showOnHome !== false);
     setShowOnArticle(ad.showOnArticle !== false);
     setShowOnCategory(ad.showOnCategory !== false);
@@ -241,6 +247,7 @@ export default function AdminAdsPage() {
       isActive,
       sortOrder,
       showAfterArticle,
+      durationSeconds,
       showOnHome,
       showOnArticle,
       showOnCategory,
@@ -323,6 +330,7 @@ export default function AdminAdsPage() {
         >
           <option value="ALL">All placements</option>
           <option value="MAIN_TOP">Main top banner</option>
+          <option value="INTERSTITIAL">Entry interstitial</option>
           <option value="HEADER_LEADERBOARD">Header banner</option>
           <option value="SIDEBAR_TOP">Sidebar top</option>
           <option value="SIDEBAR_BOTTOM">Sidebar bottom</option>
@@ -625,7 +633,7 @@ export default function AdminAdsPage() {
                                 0
                               );
                             const nextPosition = Math.min(
-                              MAX_EXPANDED_STORIES,
+                              HOME_SPOTLIGHT_ARTICLE_LIMIT,
                               Math.max(1, lastPosition + 1)
                             );
                             setShowAfterArticle(nextPosition);
@@ -651,6 +659,7 @@ export default function AdminAdsPage() {
                         className={`${adminSelect} w-full`}
                       >
                         <option value="MAIN_TOP">Main top banner</option>
+                        <option value="INTERSTITIAL">Entry interstitial</option>
                         <option value="HEADER_LEADERBOARD">Header banner (beside logo)</option>
                         <option value="SIDEBAR_TOP">Sidebar top</option>
                         <option value="SIDEBAR_BOTTOM">Sidebar bottom</option>
@@ -673,7 +682,7 @@ export default function AdminAdsPage() {
                         onChange={(e) => setShowAfterArticle(Number(e.target.value))}
                         className={`${adminSelect} w-full sm:max-w-xs`}
                       >
-                        {Array.from({ length: MAX_EXPANDED_STORIES }, (_, index) => index + 1).map(
+                        {Array.from({ length: HOME_SPOTLIGHT_ARTICLE_LIMIT }, (_, index) => index + 1).map(
                           (position) => (
                             <option key={position} value={position}>
                               After article {position}
@@ -681,6 +690,29 @@ export default function AdminAdsPage() {
                           )
                         )}
                       </select>
+                    </div>
+                  ) : null}
+
+                  {slot === AdSlot.INTERSTITIAL ? (
+                    <div className="space-y-1">
+                      <label htmlFor="ad-duration" className="text-xs font-medium text-foreground">
+                        Show for
+                      </label>
+                      <select
+                        id="ad-duration"
+                        value={durationSeconds}
+                        onChange={(e) => setDurationSeconds(Number(e.target.value))}
+                        className={`${adminSelect} w-full sm:max-w-xs`}
+                      >
+                        {Array.from({ length: 9 }, (_, index) => index + 2).map((seconds) => (
+                          <option key={seconds} value={seconds}>
+                            {seconds} seconds
+                          </option>
+                        ))}
+                      </select>
+                      <p className="text-[10px] text-muted-foreground">
+                        The ad closes automatically after this time. Visitors can skip it sooner.
+                      </p>
                     </div>
                   ) : null}
 
@@ -793,10 +825,19 @@ export default function AdminAdsPage() {
                 <button
                   type="submit"
                   form="ad-form"
-                  className={adminBtnPrimary}
+                  className={`${adminBtnPrimary} inline-flex items-center gap-2`}
                   disabled={createMutation.isPending || updateMutation.isPending}
                 >
-                  {editingAd ? "Save" : "Create"}
+                  {createMutation.isPending || updateMutation.isPending ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+                      {editingAd ? "Saving…" : "Creating…"}
+                    </>
+                  ) : editingAd ? (
+                    "Save changes"
+                  ) : (
+                    "Create ad"
+                  )}
                 </button>
               </div>
             </div>

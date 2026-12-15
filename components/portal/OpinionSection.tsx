@@ -6,12 +6,14 @@ import {
   type LanguageEditionType,
 } from "@/lib/language";
 import { SectionHeader } from "@/components/portal/SectionHeader";
+import { publicArticleHref } from "@/lib/public-article-url";
 
 type OpinionArticle = {
   id: string;
   title: string;
   titleNp?: string | null;
   slug: string;
+  type?: string | null;
   excerpt?: string | null;
   excerptNp?: string | null;
   createdAt: Date | string;
@@ -50,7 +52,7 @@ export function OpinionSection({ articles, lang = "ne" }: OpinionSectionProps) {
           return (
             <article key={art.id} className="group space-y-0.5">
               <h3 className="line-clamp-2 text-[15px] font-bold leading-snug text-gray-900 sm:text-base">
-                <Link href={`/article/${art.slug}${langQ}`} className="hover:underline">
+                <Link href={publicArticleHref(art, edition)} className="hover:underline">
                   {title}
                 </Link>
               </h3>

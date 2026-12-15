@@ -181,6 +181,9 @@ export async function PATCH(
         ...(data.isFeatured !== undefined && { isFeatured: data.isFeatured }),
         ...featuredOrderUpdate,
         ...(data.showOnHome !== undefined && { showOnHome: data.showOnHome }),
+        ...(data.showInHomeSpotlight !== undefined && {
+          showInHomeSpotlight: data.showInHomeSpotlight,
+        }),
         ...(data.showAds !== undefined && { showAds: data.showAds }),
         ...(data.homeDisplay !== undefined && { homeDisplay: data.homeDisplay }),
         ...homeOrderUpdate,
@@ -213,6 +216,7 @@ export async function PATCH(
         isFeatured: true,
         isBreaking: true,
         showOnHome: true,
+        showInHomeSpotlight: true,
         showAds: true,
         homeDisplay: true,
         publishedAt: true,

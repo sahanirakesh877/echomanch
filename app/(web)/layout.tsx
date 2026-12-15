@@ -5,6 +5,7 @@ import { RatesBreakingBar } from "@/components/portal/RatesBreakingBar";
 import { CategoryNavbar } from "@/components/portal/CategoryNavbar";
 import { PublicFooter } from "@/components/portal/PublicFooter";
 import { StickyFooterAd } from "@/components/portal/StickyFooterAd";
+import { InterstitialAd } from "@/components/portal/InterstitialAd";
 import { SkipToContent } from "@/components/a11y/SkipToContent";
 import { PORTAL } from "@/constants/portal";
 import {
@@ -38,6 +39,10 @@ export default async function WebLayout({ children }: { children: React.ReactNod
     .filter((a) => a.slot === "MAIN_TOP" && a.isActive !== false)
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
 
+  const interstitialAds = ads
+    .filter((a) => a.slot === "INTERSTITIAL" && a.isActive !== false)
+    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+
   const leaderboardAds = ads
     .filter((a) => a.slot === "HEADER_LEADERBOARD" && a.isActive !== false)
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
@@ -49,6 +54,7 @@ export default async function WebLayout({ children }: { children: React.ReactNod
   return (
     <div className="flex min-h-screen flex-col bg-white font-sans text-gray-900">
       <SkipToContent />
+      <InterstitialAd ads={interstitialAds} isEnglish={lang === "en"} />
       <Suspense fallback={null}>
         <PublicHeader
           mainTopAds={mainTopAds}

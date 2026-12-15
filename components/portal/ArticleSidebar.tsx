@@ -6,12 +6,14 @@ import { PORTAL } from "@/constants/portal";
 import { optimizeCloudinaryUrl } from "@/lib/cloudinary-url";
 import { SidebarAdRotator, type RotatingAd } from "@/components/portal/SidebarAdRotator";
 import type { AdUnitData } from "@/components/portal/AdUnit";
+import { publicArticleHref } from "@/lib/public-article-url";
 
 type SidebarArticle = {
   id: string;
   title: string;
   titleNp: string | null;
   slug: string;
+  type?: string | null;
   coverImage: string | null;
   createdAt: Date;
   views?: number;
@@ -21,7 +23,6 @@ type ArticleSidebarProps = {
   latest: SidebarArticle[];
   trending: SidebarArticle[];
   lang: "ne" | "en";
-  langQuery: string;
   path: string;
   adsTop?: RotatingAd[];
   adsBottom?: RotatingAd[];
@@ -34,12 +35,10 @@ type ArticleSidebarProps = {
 function NewsList({
   items,
   lang,
-  langQuery,
   numbered,
 }: {
   items: SidebarArticle[];
   lang: "ne" | "en";
-  langQuery: string;
   numbered?: boolean;
 }) {
   if (items.length === 0) return null;
@@ -53,7 +52,7 @@ function NewsList({
         return (
           <li key={item.id}>
             <Link
-              href={`/article/${item.slug}${langQuery}`}
+              href={publicArticleHref(item, lang)}
               className="group flex gap-3 py-3"
             >
               {numbered ? (
@@ -116,7 +115,6 @@ export function ArticleSidebar({
   latest,
   trending,
   lang,
-  langQuery,
   path,
   adsTop,
   adsBottom,
@@ -141,7 +139,7 @@ export function ArticleSidebar({
       {latest.length > 0 ? (
         <section>
           <SectionTitle>{isEnglish ? "Latest" : "ताजा समाचार"}</SectionTitle>
-          <NewsList items={latest} lang={lang} langQuery={langQuery} />
+          <NewsList items={latest} lang={lang} />
         </section>
       ) : null}
 
@@ -156,7 +154,7 @@ export function ArticleSidebar({
       {trending.length > 0 ? (
         <section>
           <SectionTitle>{isEnglish ? "Trending" : "ट्रेन्डिङ"}</SectionTitle>
-          <NewsList items={trending} lang={lang} langQuery={langQuery} numbered />
+          <NewsList items={trending} lang={lang} numbered />
         </section>
       ) : null}
     </aside>

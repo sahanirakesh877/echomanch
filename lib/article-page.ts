@@ -29,6 +29,7 @@ const articlePageSelect = {
   updatedAt: true,
   publishedAt: true,
   status: true,
+  type: true,
   categoryId: true,
   author: {
     select: { id: true, name: true, email: true, image: true },
