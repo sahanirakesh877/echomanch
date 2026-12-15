@@ -73,7 +73,7 @@ export function PublicFooter({ categories: initialCategories = [] }: PublicFoote
     { href: `/privacy${langQ}`, label: isEnglish ? "Privacy" : "गोपनीयता" },
     { href: `/terms${langQ}`, label: isEnglish ? "Terms" : "सर्तहरू" },
     { href: `/disclaimer${langQ}`, label: isEnglish ? "Disclaimer" : "अस्वीकरण" },
-    { href: `/epaper${langQ}`, label: isEnglish ? "E-Paper" : "इ-पत्रिका" },
+    ...(!isEnglish ? [{ href: `/epaper${langQ}`, label: "इ-पत्रिका" }] : []),
   ];
 
   const sectionLinks =
@@ -109,17 +109,19 @@ export function PublicFooter({ categories: initialCategories = [] }: PublicFoote
             <span className="mx-1.5 text-white/30">|</span>
             {isEnglish ? "Digital news from Nepal" : "नेपालको डिजिटल समाचार"}
           </p>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
-            <Link href={`/rashifal${langQ}`} className="hover:text-white">
-              {isEnglish ? "Horoscope" : "राशिफल"}
-            </Link>
-            <Link href={`/forex${langQ}`} className="hover:text-white">
-              {isEnglish ? "Forex" : "विदेशी विनिमय"}
-            </Link>
-            <Link href={`/gold-rate${langQ}`} className="hover:text-white">
-              {isEnglish ? "Gold" : "सुन चाँदी"}
-            </Link>
-          </div>
+          {!isEnglish ? (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+              <Link href={`/rashifal${langQ}`} className="hover:text-white">
+                राशिफल
+              </Link>
+              <Link href={`/forex${langQ}`} className="hover:text-white">
+                विदेशी विनिमय
+              </Link>
+              <Link href={`/gold-rate${langQ}`} className="hover:text-white">
+                सुन चाँदी
+              </Link>
+            </div>
+          ) : null}
         </div>
       </div>
 

@@ -8,6 +8,7 @@ import { AdSlot } from "@prisma/client";
 import { AdminPageShell } from "@/components/admin/AdminPageShell";
 import { AdminStatsStrip } from "@/components/admin/content";
 import { DualImagePicker } from "@/components/admin/DualImagePicker";
+import { MAX_EXPANDED_STORIES } from "@/lib/article-display";
 import {
   adminBadge,
   adminBadgeMuted,
@@ -42,6 +43,7 @@ interface AdItem {
   scriptCode: string | null;
   isActive: boolean;
   sortOrder: number;
+  showAfterArticle: number;
   showOnHome: boolean;
   showOnArticle: boolean;
   showOnCategory: boolean;
@@ -51,6 +53,7 @@ interface AdItem {
 }
 
 const SLOT_LABELS: Record<AdSlot, string> = {
+  MAIN_TOP: "Main top banner",
   HEADER_LEADERBOARD: "Header banner",
   SIDEBAR_TOP: "Sidebar top",
   SIDEBAR_BOTTOM: "Sidebar bottom",
@@ -61,6 +64,7 @@ const SLOT_LABELS: Record<AdSlot, string> = {
 
 /** Recommended banner size per placement (width*height). */
 const SLOT_SIZES: Record<AdSlot, string> = {
+  MAIN_TOP: "HD · container width · height auto",
   HEADER_LEADERBOARD: "728×90",
   SIDEBAR_TOP: "300×250",
   SIDEBAR_BOTTOM: "300×250",
@@ -78,12 +82,13 @@ export default function AdminAdsPage() {
   const [statusFilter, setStatusFilter] = useState("ALL");
 
   const [title, setTitle] = useState("");
-  const [slot, setSlot] = useState<AdSlot>(AdSlot.HEADER_LEADERBOARD);
+  const [slot, setSlot] = useState<AdSlot>(AdSlot.MAIN_TOP);
   const [imageUrl, setImageUrl] = useState("");
   const [targetUrl, setTargetUrl] = useState("");
   const [scriptCode, setScriptCode] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [sortOrder, setSortOrder] = useState(0);
+  const [showAfterArticle, setShowAfterArticle] = useState(1);
   const [showOnHome, setShowOnHome] = useState(true);
   const [showOnArticle, setShowOnArticle] = useState(true);
   const [showOnCategory, setShowOnCategory] = useState(true);
@@ -146,7 +151,12 @@ export default function AdminAdsPage() {
 
   const moveAd = (ad: AdItem, direction: -1 | 1) => {
     const sameSlot = [...ads]
-      .filter((a) => a.slot === ad.slot)
+      .filter(
+        (a) =>
+          a.slot === ad.slot &&
+          (ad.slot !== AdSlot.HOME_SPOTLIGHT ||
+            (a.showAfterArticle ?? 1) === (ad.showAfterArticle ?? 1))
+      )
       .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || a.title.localeCompare(b.title));
     const idx = sameSlot.findIndex((a) => a.id === ad.id);
     const swapWith = sameSlot[idx + direction];
@@ -177,17 +187,18 @@ export default function AdminAdsPage() {
   const openCreateModal = () => {
     setEditingAd(null);
     setTitle("");
-    setSlot(AdSlot.HEADER_LEADERBOARD);
+    setSlot(AdSlot.MAIN_TOP);
     setImageUrl("");
     setTargetUrl("");
     setScriptCode("");
     setIsActive(true);
-    const defaults = defaultSurfacesForSlot(AdSlot.HEADER_LEADERBOARD);
+    setShowAfterArticle(1);
+    const defaults = defaultSurfacesForSlot(AdSlot.MAIN_TOP);
     setShowOnHome(defaults.showOnHome);
     setShowOnArticle(defaults.showOnArticle);
     setShowOnCategory(defaults.showOnCategory);
     const maxOrder = ads
-      .filter((a) => a.slot === AdSlot.HEADER_LEADERBOARD)
+      .filter((a) => a.slot === AdSlot.MAIN_TOP)
       .reduce((m, a) => Math.max(m, a.sortOrder ?? 0), -1);
     setSortOrder(maxOrder + 1);
     setIsModalOpen(true);
@@ -202,6 +213,7 @@ export default function AdminAdsPage() {
     setScriptCode(ad.scriptCode || "");
     setIsActive(ad.isActive);
     setSortOrder(ad.sortOrder ?? 0);
+    setShowAfterArticle(ad.showAfterArticle ?? 1);
     setShowOnHome(ad.showOnHome !== false);
     setShowOnArticle(ad.showOnArticle !== false);
     setShowOnCategory(ad.showOnCategory !== false);
@@ -228,6 +240,7 @@ export default function AdminAdsPage() {
       scriptCode: scriptCode || undefined,
       isActive,
       sortOrder,
+      showAfterArticle,
       showOnHome,
       showOnArticle,
       showOnCategory,
@@ -269,7 +282,7 @@ export default function AdminAdsPage() {
   return (
     <AdminPageShell
       title="Advertisements"
-      description="Pick a placement, then choose which pages it appears on"
+      description="Create ads and choose where they appear"
       onRefresh={() => refetch()}
       isRefreshing={isFetching}
       actions={
@@ -279,37 +292,28 @@ export default function AdminAdsPage() {
         </button>
       }
     >
-      <div className={`${adminPanel} px-3 py-2.5`}>
-        <p className="text-xs font-semibold text-foreground">Where each placement shows</p>
-        <ul className="mt-1.5 grid gap-1 text-[11px] text-muted-foreground sm:grid-cols-2 lg:grid-cols-3">
-          <li>
-            <span className="font-medium text-foreground">Header / Sticky footer</span> — every page
-          </li>
-          <li>
-            <span className="font-medium text-foreground">Home spotlight</span> — home only
-          </li>
-          <li>
-            <span className="font-medium text-foreground">In-article</span> — article detail only
-          </li>
-          <li>
-            <span className="font-medium text-foreground">Sidebar top/bottom</span> — Home / Article /
-            Category (you choose)
-          </li>
-          <li className="sm:col-span-2 lg:col-span-3">
-            Per article: edit the story → uncheck{" "}
-            <span className="font-medium text-foreground">Show ads on article page</span> to hide all
-            ads on that story.
-          </li>
-        </ul>
-      </div>
-      <AdminStatsStrip
-        stats={[
-          { label: "Total units", value: ads.length },
-          { label: "Active", value: activeCount },
-          { label: "Impressions", value: totalImpressions.toLocaleString() },
-          { label: "Avg CTR", value: `${avgCtr}%` },
-        ]}
-      />
+      <details className={`${adminPanel} group`}>
+        <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2 text-xs font-semibold text-foreground">
+          Ad performance
+          <span className="text-[10px] font-normal text-muted-foreground group-open:hidden">
+            View totals
+          </span>
+          <span className="hidden text-[10px] font-normal text-muted-foreground group-open:inline">
+            Hide totals
+          </span>
+        </summary>
+        <div className="border-t border-border/70 px-3 py-2">
+          <AdminStatsStrip
+            layout="strip"
+            stats={[
+              { label: "Total ads", value: ads.length },
+              { label: "Active", value: activeCount },
+              { label: "Impressions", value: totalImpressions.toLocaleString() },
+              { label: "Avg CTR", value: `${avgCtr}%` },
+            ]}
+          />
+        </div>
+      </details>
 
       <div className={adminToolbarRow}>
         <select
@@ -318,12 +322,13 @@ export default function AdminAdsPage() {
           className={adminToolbarSelectMd}
         >
           <option value="ALL">All placements</option>
-          <option value="HEADER_LEADERBOARD">Header · 728*90</option>
-          <option value="SIDEBAR_TOP">Sidebar top · 300*250</option>
-          <option value="SIDEBAR_BOTTOM">Sidebar bottom · 300*250</option>
-          <option value="IN_ARTICLE">In-article · 600*200</option>
-          <option value="STICKY_FOOTER">Sticky footer · 728*90</option>
-          <option value="HOME_SPOTLIGHT">Home spotlight · 970*90</option>
+          <option value="MAIN_TOP">Main top banner</option>
+          <option value="HEADER_LEADERBOARD">Header banner</option>
+          <option value="SIDEBAR_TOP">Sidebar top</option>
+          <option value="SIDEBAR_BOTTOM">Sidebar bottom</option>
+          <option value="IN_ARTICLE">In-article</option>
+          <option value="STICKY_FOOTER">Sticky footer</option>
+          <option value="HOME_SPOTLIGHT">Home spotlight</option>
         </select>
 
         <select
@@ -401,7 +406,12 @@ export default function AdminAdsPage() {
                   const clicks = ad.clicks ?? 0;
                   const ctr =
                     impressions > 0 ? ((clicks / impressions) * 100).toFixed(2) : "0.00";
-                  const sameSlot = filteredAds.filter((a) => a.slot === ad.slot);
+                  const sameSlot = ads.filter(
+                    (a) =>
+                      a.slot === ad.slot &&
+                      (ad.slot !== AdSlot.HOME_SPOTLIGHT ||
+                        (a.showAfterArticle ?? 1) === (ad.showAfterArticle ?? 1))
+                  );
                   const slotIdx = sameSlot.findIndex((a) => a.id === ad.id);
                   return (
                     <tr key={ad.id} className={adminTableRow}>
@@ -471,6 +481,9 @@ export default function AdminAdsPage() {
                           <span className={adminBadgeMuted}>{SLOT_LABELS[ad.slot] ?? ad.slot}</span>
                           <span className="text-[10px] font-normal text-muted-foreground">
                             {SLOT_SIZES[ad.slot]}
+                            {ad.slot === AdSlot.HOME_SPOTLIGHT
+                              ? ` · After article ${ad.showAfterArticle ?? 1}`
+                              : ""}
                           </span>
                         </span>
                       </td>
@@ -596,7 +609,7 @@ export default function AdminAdsPage() {
 
                     <div className="space-y-1">
                       <label htmlFor="ad-slot" className="text-xs font-medium text-foreground">
-                        Placement <span className="text-[#C3272E]">*</span>
+                        Where should it show? <span className="text-[#C3272E]">*</span>
                       </label>
                       <select
                         id="ad-slot"
@@ -604,6 +617,32 @@ export default function AdminAdsPage() {
                         onChange={(e) => {
                           const next = e.target.value as AdSlot;
                           setSlot(next);
+                          if (next === AdSlot.HOME_SPOTLIGHT) {
+                            const lastPosition = ads
+                              .filter((ad) => ad.slot === AdSlot.HOME_SPOTLIGHT)
+                              .reduce(
+                                (max, ad) => Math.max(max, ad.showAfterArticle ?? 1),
+                                0
+                              );
+                            const nextPosition = Math.min(
+                              MAX_EXPANDED_STORIES,
+                              Math.max(1, lastPosition + 1)
+                            );
+                            setShowAfterArticle(nextPosition);
+                            const nextOrder = ads
+                              .filter(
+                                (ad) =>
+                                  ad.slot === next &&
+                                  (ad.showAfterArticle ?? 1) === nextPosition
+                              )
+                              .reduce((max, ad) => Math.max(max, ad.sortOrder ?? 0), -1);
+                            setSortOrder(nextOrder + 1);
+                          } else {
+                            const nextOrder = ads
+                              .filter((ad) => ad.slot === next)
+                              .reduce((max, ad) => Math.max(max, ad.sortOrder ?? 0), -1);
+                            setSortOrder(nextOrder + 1);
+                          }
                           const defaults = defaultSurfacesForSlot(next);
                           setShowOnHome(defaults.showOnHome);
                           setShowOnArticle(defaults.showOnArticle);
@@ -611,18 +650,39 @@ export default function AdminAdsPage() {
                         }}
                         className={`${adminSelect} w-full`}
                       >
-                        <option value="HEADER_LEADERBOARD">Header banner (every page)</option>
+                        <option value="MAIN_TOP">Main top banner</option>
+                        <option value="HEADER_LEADERBOARD">Header banner (beside logo)</option>
                         <option value="SIDEBAR_TOP">Sidebar top</option>
                         <option value="SIDEBAR_BOTTOM">Sidebar bottom</option>
-                        <option value="IN_ARTICLE">In-article (article page)</option>
-                        <option value="STICKY_FOOTER">Sticky footer (every page)</option>
-                        <option value="HOME_SPOTLIGHT">Home spotlight (home only)</option>
+                        <option value="IN_ARTICLE">In-article</option>
+                        <option value="STICKY_FOOTER">Sticky footer</option>
+                        <option value="HOME_SPOTLIGHT">Home spotlight</option>
                       </select>
-                      <p className="text-[10px] text-muted-foreground">
-                        Size: {SLOT_SIZES[slot]} · {SLOT_WHERE[slot]}
-                      </p>
+                      <p className="text-[10px] text-muted-foreground">{SLOT_WHERE[slot]}</p>
                     </div>
                   </div>
+
+                  {slot === AdSlot.HOME_SPOTLIGHT ? (
+                    <div className="space-y-1">
+                      <label htmlFor="ad-after-article" className="text-xs font-medium text-foreground">
+                        Show after article
+                      </label>
+                      <select
+                        id="ad-after-article"
+                        value={showAfterArticle}
+                        onChange={(e) => setShowAfterArticle(Number(e.target.value))}
+                        className={`${adminSelect} w-full sm:max-w-xs`}
+                      >
+                        {Array.from({ length: MAX_EXPANDED_STORIES }, (_, index) => index + 1).map(
+                          (position) => (
+                            <option key={position} value={position}>
+                              After article {position}
+                            </option>
+                          )
+                        )}
+                      </select>
+                    </div>
+                  ) : null}
 
                   {slotUsesPageSurfaces(slot) ? (
                     <div className="space-y-2 rounded-sm border border-border/70 bg-muted/20 px-3 py-2.5">
@@ -660,29 +720,8 @@ export default function AdminAdsPage() {
                           </label>
                         ) : null}
                       </div>
-                      <p className="text-[10px] text-muted-foreground">
-                        Uncheck pages where this ad should not appear.
-                      </p>
                     </div>
                   ) : null}
-
-                  <div className="space-y-1">
-                    <label htmlFor="ad-order" className="text-xs font-medium text-foreground">
-                      Display order
-                    </label>
-                    <input
-                      id="ad-order"
-                      type="number"
-                      min={0}
-                      step={1}
-                      value={sortOrder}
-                      onChange={(e) => setSortOrder(Number(e.target.value) || 0)}
-                      className={`${adminInput} w-full max-w-[8rem] font-mono`}
-                    />
-                    <p className="text-[10px] text-muted-foreground">
-                      Lower number shows first. Multiple ads in the same placement (header / sidebar) rotate every ~3.5s in this order.
-                    </p>
-                  </div>
 
                   <div className="space-y-1">
                     <p className="text-xs font-medium text-foreground">
@@ -695,13 +734,14 @@ export default function AdminAdsPage() {
                       value={imageUrl}
                       onChange={setImageUrl}
                       folder="ads"
+                      adPlacement={slot}
                       label=""
                     />
                   </div>
 
                   <div className="space-y-1">
                     <label htmlFor="ad-target-url" className="text-xs font-medium text-foreground">
-                      Target URL
+                      Click URL <span className="font-normal text-muted-foreground">(optional)</span>
                     </label>
                     <input
                       id="ad-target-url"
@@ -713,23 +753,6 @@ export default function AdminAdsPage() {
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label htmlFor="ad-script" className="text-xs font-medium text-foreground">
-                      Script code
-                    </label>
-                    <textarea
-                      id="ad-script"
-                      rows={2}
-                      placeholder="<script>…</script>"
-                      value={scriptCode}
-                      onChange={(e) => setScriptCode(e.target.value)}
-                      className={`${adminInput} min-h-14 w-full resize-y py-2 font-mono text-[11px]`}
-                    />
-                    <p className="text-[10px] text-muted-foreground">
-                      Optional — for third-party ad networks instead of a banner
-                    </p>
-                  </div>
-
                   <label className="flex cursor-pointer items-center gap-2 text-xs">
                     <input
                       type="checkbox"
@@ -737,8 +760,29 @@ export default function AdminAdsPage() {
                       onChange={(e) => setIsActive(e.target.checked)}
                       className="h-4 w-4 rounded-sm border-border accent-[#0C4EA0]"
                     />
-                    Active immediately
+                    Ad is active
                   </label>
+
+                  <details className="rounded-sm border border-border/70 px-3 py-2">
+                    <summary className="cursor-pointer text-xs font-medium text-foreground">
+                      Advanced settings
+                    </summary>
+                    <div className="mt-3 space-y-3">
+                      <div className="space-y-1">
+                        <label htmlFor="ad-script" className="text-xs font-medium text-foreground">
+                          Script code
+                        </label>
+                        <textarea
+                          id="ad-script"
+                          rows={2}
+                          placeholder="<script>…</script>"
+                          value={scriptCode}
+                          onChange={(e) => setScriptCode(e.target.value)}
+                          className={`${adminInput} min-h-14 w-full resize-y py-2 font-mono text-[11px]`}
+                        />
+                      </div>
+                    </div>
+                  </details>
                 </form>
               </div>
 

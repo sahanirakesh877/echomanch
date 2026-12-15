@@ -328,18 +328,20 @@ export default async function WebHome({ searchParams }: WebHomeProps) {
         videos={reels}
       />
 
-      <EpaperSection editions={epapers} />
+      {!isEnglish ? <EpaperSection editions={epapers} /> : null}
 
-      <Suspense
-        fallback={
-          <div
-            className="h-48"
-            style={{ backgroundColor: "rgba(25, 87, 166, 0.06)" }}
-          />
-        }
-      >
-        <RashifalSection />
-      </Suspense>
+      {!isEnglish ? (
+        <Suspense
+          fallback={
+            <div
+              className="h-48"
+              style={{ backgroundColor: "rgba(25, 87, 166, 0.06)" }}
+            />
+          }
+        >
+          <RashifalSection />
+        </Suspense>
+      ) : null}
     </main>
   );
 }

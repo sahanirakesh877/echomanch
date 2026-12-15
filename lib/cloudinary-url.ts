@@ -1,7 +1,7 @@
 export type ImagePreset = "thumbnail" | "card" | "hero" | "og" | "avatar";
 
 /** Ad delivery slots — high quality + retina (sidebar was blurry without this). */
-export type AdImageSlot = "sidebar" | "leaderboard" | "sticky" | "inline";
+export type AdImageSlot = "sidebar" | "leaderboard" | "sticky" | "inline" | "mainTop";
 
 const PRESETS: Record<ImagePreset, string> = {
   thumbnail: "c_fill,w_200,h_150,f_auto,q_auto",
@@ -19,6 +19,7 @@ const AD_PRESETS: Record<AdImageSlot, string> = {
   leaderboard: "c_fit,w_1456,h_180,q_auto:best,f_auto,dpr_2.0",
   sticky: "c_fit,w_1456,h_180,q_auto:best,f_auto,dpr_2.0",
   inline: "c_limit,w_1200,q_auto:best,f_auto,dpr_2.0",
+  mainTop: "c_limit,w_2560,q_auto:best,f_auto,dpr_2.0",
 };
 
 function hasTransformSegment(url: string): boolean {
@@ -52,6 +53,9 @@ export function optimizeAdImageUrl(
   slot: AdImageSlot = "sidebar"
 ): string | null {
   if (!url) return null;
+  // Keep animated GIFs on their original delivery URL so format negotiation
+  // cannot turn a creative into a format the browser fails to render.
+  if (/\.gif(?:$|[?#])/i.test(url)) return url;
   if (!url.includes("res.cloudinary.com") || !url.includes("/upload/")) return url;
   const transform = AD_PRESETS[slot];
   return url.replace(/\/upload\/(?:[^/]+\/)?/, `/upload/${transform}/`);

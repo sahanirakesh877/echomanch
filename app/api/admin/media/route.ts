@@ -5,8 +5,12 @@ import { Prisma, Role } from "@prisma/client";
 import { apiSuccess, apiError, handleServerError } from "@/lib/api-response";
 import cloudinary from "@/lib/cloudinary";
 import {
+  MAX_ADMIN_AD_GIF_BYTES,
+  MAX_ADMIN_AD_GIF_LABEL,
   MAX_ADMIN_IMAGE_BYTES,
   MAX_ADMIN_IMAGE_LABEL,
+  MAX_ADMIN_MAIN_TOP_GIF_BYTES,
+  MAX_ADMIN_MAIN_TOP_GIF_LABEL,
   MAX_ADMIN_VIDEO_BYTES,
   MAX_ADMIN_VIDEO_LABEL,
 } from "@/constants/media";
@@ -133,6 +137,7 @@ export async function POST(request: NextRequest) {
     const formData = await request.formData();
     const files = formData.getAll("file") as File[];
     const folder = (formData.get("folder") as string) || "articles";
+    const adPlacement = (formData.get("adPlacement") as string) || "";
     const altText = (formData.get("altText") as string) || "";
     const caption = (formData.get("caption") as string) || "";
 
@@ -153,8 +158,22 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      const maxBytes = isVideo ? MAX_ADMIN_VIDEO_BYTES : MAX_ADMIN_IMAGE_BYTES;
-      const maxLabel = isVideo ? MAX_ADMIN_VIDEO_LABEL : MAX_ADMIN_IMAGE_LABEL;
+      const isAdGif = folder === "ads" && file.type === "image/gif";
+      const isMainTopGif = isAdGif && adPlacement === "MAIN_TOP";
+      const maxBytes = isVideo
+        ? MAX_ADMIN_VIDEO_BYTES
+        : isMainTopGif
+          ? MAX_ADMIN_MAIN_TOP_GIF_BYTES
+          : isAdGif
+            ? MAX_ADMIN_AD_GIF_BYTES
+            : MAX_ADMIN_IMAGE_BYTES;
+      const maxLabel = isVideo
+        ? MAX_ADMIN_VIDEO_LABEL
+        : isMainTopGif
+          ? MAX_ADMIN_MAIN_TOP_GIF_LABEL
+          : isAdGif
+            ? MAX_ADMIN_AD_GIF_LABEL
+            : MAX_ADMIN_IMAGE_LABEL;
       if (file.size > maxBytes) {
         return apiError(
           `"${file.name}" exceeds ${maxLabel} limit (${(file.size / 1024).toFixed(0)} KB)`,
@@ -177,7 +196,7 @@ export async function POST(request: NextRequest) {
             {
               folder: `news_${folder}`,
               resource_type: isVideo ? "video" : "image",
-              ...(isImage
+              ...(isImage && !isAdGif
                 ? { transformation: [{ quality: "auto:good", fetch_format: "auto" }] }
                 : {}),
             },

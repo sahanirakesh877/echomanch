@@ -15,6 +15,7 @@ type AdUnitProps = {
   ad: AdUnitData;
   className?: string;
   imageClassName?: string;
+  fallbackImageUrl?: string | null;
   /** @deprecated badge overlay removed */
   label?: string;
   path?: string;
@@ -73,6 +74,7 @@ export function AdUnit({
   ad,
   className = "",
   imageClassName = "w-full h-auto object-contain",
+  fallbackImageUrl,
   path,
 }: AdUnitProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -193,7 +195,18 @@ export function AdUnit({
     <div ref={containerRef} className={`relative overflow-hidden ${className}`}>
       <a href={clickHref} target="_blank" rel="noreferrer" className="block h-full w-full group">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={ad.imageUrl} alt={ad.title} className={imageClassName} loading="lazy" />
+        <img
+          src={ad.imageUrl}
+          alt={ad.title}
+          className={imageClassName}
+          loading="lazy"
+          onError={(event) => {
+            const image = event.currentTarget;
+            if (!fallbackImageUrl) return;
+            const fallback = new URL(fallbackImageUrl, window.location.href).href;
+            if (image.src !== fallback) image.src = fallback;
+          }}
+        />
       </a>
     </div>
   );

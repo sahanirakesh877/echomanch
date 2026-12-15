@@ -295,13 +295,14 @@ export const getCachedActiveAds = unstable_cache(
         scriptCode: true,
         isActive: true,
         sortOrder: true,
+        showAfterArticle: true,
         showOnHome: true,
         showOnArticle: true,
         showOnCategory: true,
       },
       orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
     }),
-  ["public-active-ads-v3"],
+  ["public-active-ads-v4"],
   { revalidate: 120, tags: [CACHE_TAGS.ads] }
 );
 

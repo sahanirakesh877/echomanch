@@ -22,6 +22,10 @@ function parseSurfaceFlag(value: unknown, fallback: boolean): boolean {
   return fallback;
 }
 
+function isAdSlot(value: unknown): value is AdSlot {
+  return typeof value === "string" && Object.values(AdSlot).some((slot) => slot === value);
+}
+
 export async function GET(request: NextRequest) {
   try {
     const auth = await requirePermission("ads.read");
@@ -43,6 +47,7 @@ export async function GET(request: NextRequest) {
           scriptCode: true,
           isActive: true,
           sortOrder: true,
+          showAfterArticle: true,
           showOnHome: true,
           showOnArticle: true,
           showOnCategory: true,
@@ -80,13 +85,22 @@ export async function POST(request: NextRequest) {
       scriptCode,
       isActive,
       sortOrder,
+      showAfterArticle,
       showOnHome,
       showOnArticle,
       showOnCategory,
     } = await request.json();
 
-    if (!title || !slot || !Object.values(AdSlot).includes(slot)) {
-      return apiError("Valid title and ad slot are required", 400);
+    const cleanTitle = typeof title === "string" ? title.trim() : "";
+    if (!cleanTitle) return apiError("Enter an ad title before saving", 400);
+
+    if (!isAdSlot(slot)) {
+      return apiError(
+        slot === "MAIN_TOP"
+          ? "The Main top placement is not loaded by the running server. Restart the dev server, then try again."
+          : "Choose a valid ad placement before saving",
+        400
+      );
     }
 
     const trimmedTarget = targetUrl ? String(targetUrl).trim() : null;
@@ -98,13 +112,17 @@ export async function POST(request: NextRequest) {
 
     const ad = await prisma.ad.create({
       data: {
-        title: title.trim(),
+        title: cleanTitle,
         slot,
         imageUrl: imageUrl ? imageUrl.trim() : null,
         targetUrl: trimmedTarget,
         scriptCode: scriptCode ? sanitizeAdScriptCode(scriptCode) || null : null,
         isActive: Boolean(isActive ?? true),
         sortOrder: typeof sortOrder === "number" && Number.isFinite(sortOrder) ? Math.trunc(sortOrder) : 0,
+        showAfterArticle:
+          typeof showAfterArticle === "number" && Number.isFinite(showAfterArticle)
+            ? Math.max(1, Math.trunc(showAfterArticle))
+            : 1,
         showOnHome: parseSurfaceFlag(showOnHome, defaults.showOnHome),
         showOnArticle: parseSurfaceFlag(showOnArticle, defaults.showOnArticle),
         showOnCategory: parseSurfaceFlag(showOnCategory, defaults.showOnCategory),

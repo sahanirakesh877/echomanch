@@ -59,7 +59,15 @@ export function TopbarUtilitiesMenu({ isEnglish }: TopbarUtilitiesMenuProps) {
       icon: Newspaper,
       label: isEnglish ? "E-Paper" : "इ-पत्रिका",
     },
-  ];
+  ].filter(
+    (item) =>
+      !isEnglish ||
+      !["/forex", "/gold-rate", "/rashifal", "/epaper"].some((path) =>
+        item.href.startsWith(path)
+      )
+  );
+
+  if (links.length === 0) return null;
 
   return (
     <div ref={wrapRef} className="relative">

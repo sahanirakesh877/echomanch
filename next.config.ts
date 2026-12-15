@@ -1,5 +1,16 @@
 import type { NextConfig } from "next";
 
+const scriptSrc = [
+  "'self'",
+  "'unsafe-inline'",
+  ...(process.env.NODE_ENV === "development" ? ["'unsafe-eval'"] : []),
+  "https://www.googletagmanager.com",
+  "https://www.google-analytics.com",
+  "https://pagead2.googlesyndication.com",
+  "https://www.googleadservices.com",
+  "https://connect.facebook.net",
+].join(" ");
+
 const cspDirectives = [
   "default-src 'self'",
   "base-uri 'self'",
@@ -9,8 +20,8 @@ const cspDirectives = [
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https://fonts.gstatic.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  // Next.js + analytics; prefer nonce CSP long-term. No unsafe-eval.
-  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://www.googleadservices.com https://connect.facebook.net",
+  // React dev tooling requires unsafe-eval; production stays strict.
+  `script-src ${scriptSrc}`,
   "worker-src 'self' blob:",
   "child-src 'self' blob:",
   "connect-src 'self' https: wss:",

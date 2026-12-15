@@ -184,7 +184,7 @@ export function CategorySideDrawer({
       color: "#DB2777",
       active: pathname.startsWith("/galler"),
     },
-  ];
+  ].filter((link) => !isEnglish || !["rashifal", "forex", "gold"].includes(link.key));
 
   const homeActive = pathname === "/";
 

@@ -5,12 +5,20 @@ import { useQuery } from "@tanstack/react-query";
 import { Upload, ImageIcon, Link as LinkIcon, Loader2, X, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { MAX_ADMIN_IMAGE_BYTES, MAX_ADMIN_IMAGE_LABEL } from "@/constants/media";
+import {
+  MAX_ADMIN_AD_GIF_BYTES,
+  MAX_ADMIN_AD_GIF_LABEL,
+  MAX_ADMIN_IMAGE_BYTES,
+  MAX_ADMIN_IMAGE_LABEL,
+  MAX_ADMIN_MAIN_TOP_GIF_BYTES,
+  MAX_ADMIN_MAIN_TOP_GIF_LABEL,
+} from "@/constants/media";
 
 interface DualImagePickerProps {
   value: string;
   onChange: (url: string) => void;
   folder?: string;
+  adPlacement?: string;
   label?: string;
 }
 
@@ -26,6 +34,7 @@ export function DualImagePicker({
   value,
   onChange,
   folder = "general",
+  adPlacement,
   label = "Banner / Cover Image",
 }: DualImagePickerProps) {
   const [activeTab, setActiveTab] = useState<"file" | "url" | "library">("file");
@@ -61,9 +70,21 @@ export function DualImagePicker({
       return;
     }
 
-    if (file.size > MAX_FILE_SIZE) {
+    const isAdGif = folder === "ads" && file.type === "image/gif";
+    const isMainTopGif = isAdGif && adPlacement === "MAIN_TOP";
+    const maxFileSize = isMainTopGif
+      ? MAX_ADMIN_MAIN_TOP_GIF_BYTES
+      : isAdGif
+        ? MAX_ADMIN_AD_GIF_BYTES
+        : MAX_FILE_SIZE;
+    const maxFileLabel = isMainTopGif
+      ? MAX_ADMIN_MAIN_TOP_GIF_LABEL
+      : isAdGif
+        ? MAX_ADMIN_AD_GIF_LABEL
+        : MAX_ADMIN_IMAGE_LABEL;
+    if (file.size > maxFileSize) {
       toast.error(
-        `Image exceeds ${MAX_ADMIN_IMAGE_LABEL} limit (${(file.size / 1024).toFixed(0)} KB)`
+        `Image exceeds ${maxFileLabel} limit (${(file.size / 1024).toFixed(0)} KB)`
       );
       return;
     }
@@ -73,6 +94,7 @@ export function DualImagePicker({
       const formData = new FormData();
       formData.append("file", file);
       formData.append("folder", folder);
+      if (adPlacement) formData.append("adPlacement", adPlacement);
 
       const res = await fetch("/api/admin/media", {
         method: "POST",
@@ -207,7 +229,9 @@ export function DualImagePicker({
                   <Upload className="h-5 w-5 text-[#0C4EA0] mx-auto" />
                   <p className="text-xs font-bold text-foreground">Click to select image file from computer</p>
                   <p className="text-[10px] text-muted-foreground">
-                    Supports PNG, JPG, WEBP, GIF (Max {MAX_ADMIN_IMAGE_LABEL})
+                    {folder === "ads"
+                      ? `PNG, JPG, WEBP up to ${MAX_ADMIN_IMAGE_LABEL} · GIF up to ${adPlacement === "MAIN_TOP" ? MAX_ADMIN_MAIN_TOP_GIF_LABEL : MAX_ADMIN_AD_GIF_LABEL}`
+                      : `Supports PNG, JPG, WEBP, GIF (Max ${MAX_ADMIN_IMAGE_LABEL})`}
                   </p>
                   <input
                     ref={fileInputRef}

@@ -2,20 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import {
-  Calendar,
-  Search,
-  X,
-} from "lucide-react";
-import { FacebookIcon, TwitterIcon, YoutubeIcon } from "./SocialIcons";
-import { getFormattedNepaliDate } from "@/lib/nepaliDate";
+import { Search, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { MainTopAdRotator } from "@/components/portal/MainTopAdRotator";
 import {
   HeaderLeaderboardRotator,
   type LeaderboardAd,
 } from "@/components/portal/HeaderLeaderboardRotator";
 import { CategorySideDrawer } from "@/components/portal/CategorySideDrawer";
-import { TopbarUtilitiesMenu } from "@/components/portal/TopbarUtilitiesMenu";
 import { SITE_CONFIG } from "@/constants/site";
 import { editionPathHref } from "@/lib/site-url";
 import { isEnglishHostname } from "@/lib/language";
@@ -30,9 +24,8 @@ type CategoryItem = {
 };
 
 type PublicHeaderProps = {
+  mainTopAds?: LeaderboardAd[];
   leaderboardAds?: LeaderboardAd[];
-  /** @deprecated use leaderboardAds */
-  leaderboardAd?: LeaderboardAd | null;
   categories?: CategoryItem[];
 };
 
@@ -59,26 +52,17 @@ function HamburgerIcon({ open }: { open: boolean }) {
 }
 
 export function PublicHeader({
-  leaderboardAds,
-  leaderboardAd = null,
+  mainTopAds = [],
+  leaderboardAds = [],
   categories = [],
 }: PublicHeaderProps) {
-  const [nepaliDateStr] = useState(() => getFormattedNepaliDate());
-  const [englishDateStr] = useState(() =>
-    new Date().toLocaleDateString("en-US", {
-      weekday: "short",
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    })
-  );
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [mobilePinned, setMobilePinned] = useState(false);
   const [mobileBarHeight, setMobileBarHeight] = useState(60);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const mobileDateRef = useRef<HTMLDivElement>(null);
+  const mainTopRef = useRef<HTMLDivElement>(null);
   const mobileBarRef = useRef<HTMLDivElement>(null);
 
   const router = useRouter();
@@ -99,18 +83,21 @@ export function PublicHeader({
     setSearchOpen(false);
   }, [pathname]);
 
-  // Pin mobile logo bar after the date strip scrolls away (sticky fails inside short <header>).
+  // Pin the mobile logo bar after the main ad scrolls away.
   useEffect(() => {
     const sync = () => {
-      const dateH = mobileDateRef.current?.offsetHeight ?? 0;
+      const mainTopH = mainTopRef.current?.offsetHeight ?? 0;
       const barH = mobileBarRef.current?.offsetHeight;
       if (barH && barH > 0) setMobileBarHeight(barH);
-      setMobilePinned(window.scrollY >= dateH);
+      setMobilePinned(mainTopH > 0 ? window.scrollY >= mainTopH : window.scrollY > 0);
     };
     sync();
+    const observer = new ResizeObserver(sync);
+    if (mainTopRef.current) observer.observe(mainTopRef.current);
     window.addEventListener("scroll", sync, { passive: true });
     window.addEventListener("resize", sync);
     return () => {
+      observer.disconnect();
       window.removeEventListener("scroll", sync);
       window.removeEventListener("resize", sync);
     };
@@ -131,13 +118,6 @@ export function PublicHeader({
   };
 
   const homeHref = isEnglish ? "/?lang=en" : "/";
-  const ads =
-    leaderboardAds && leaderboardAds.length > 0
-      ? leaderboardAds
-      : leaderboardAd
-        ? [leaderboardAd]
-        : [];
-
   const closeMenu = () => setMenuOpen(false);
 
   const toggleMenu = () => {
@@ -156,20 +136,11 @@ export function PublicHeader({
     setMenuOpen(false);
   };
 
-  const dateLabel = isEnglish ? englishDateStr : nepaliDateStr || "नेपाली मिति";
-
   return (
     <>
-      {/* Mobile date strip — scrolls away */}
-      <div
-        ref={mobileDateRef}
-        className={`${PORTAL.container} flex items-center justify-between gap-2 py-1.5 text-[10px] font-semibold text-white sm:hidden`}
-        style={{ backgroundColor: PORTAL.brand }}
-      >
-        <span className="inline-flex min-w-0 items-center gap-1 truncate">
-          <Calendar className="h-3 w-3 shrink-0 opacity-90" />
-          {dateLabel}
-        </span>
+      {/* The Main top placement takes the old utility-bar position. */}
+      <div ref={mainTopRef} className="w-full">
+        <MainTopAdRotator ads={mainTopAds} />
       </div>
 
       {/* Spacer when bar is fixed so layout doesn’t jump */}
@@ -265,60 +236,8 @@ export function PublicHeader({
       </div>
 
       <header className="hidden w-full select-none bg-white sm:block">
-        {/* Desktop / tablet top utility bar */}
-        <div
-          className="py-1.5 text-xs font-medium text-white"
-          style={{ backgroundColor: PORTAL.brand }}
-        >
-          <div className={`${PORTAL.container} flex flex-row items-center justify-between gap-3`}>
-            <span className="inline-flex items-center gap-1.5 font-semibold">
-              <Calendar className="h-3.5 w-3.5" />
-              {dateLabel}
-            </span>
-
-            <div className="flex items-center gap-2 sm:gap-3">
-              <TopbarUtilitiesMenu isEnglish={isEnglish} />
-              {SITE_CONFIG.social.facebook ? (
-                <a
-                  href={SITE_CONFIG.social.facebook}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-white hover:opacity-80"
-                  title="Facebook"
-                >
-                  <FacebookIcon className="h-3.5 w-3.5" />
-                </a>
-              ) : null}
-              {SITE_CONFIG.social.twitter ? (
-                <a
-                  href={SITE_CONFIG.social.twitter}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-white hover:opacity-80"
-                  title="X"
-                >
-                  <TwitterIcon className="h-3.5 w-3.5" />
-                </a>
-              ) : null}
-              {SITE_CONFIG.social.youtube ? (
-                <a
-                  href={SITE_CONFIG.social.youtube}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-white hover:opacity-80"
-                  title="YouTube"
-                >
-                  <YoutubeIcon className="h-3.5 w-3.5" />
-                </a>
-              ) : null}
-            </div>
-          </div>
-        </div>
-
-        {/* Desktop brand + leaderboard */}
-        <div
-          className={`${PORTAL.container} flex items-center justify-between gap-4 py-3`}
-        >
+        {/* Desktop brand row with its existing logo-side banner */}
+        <div className={`${PORTAL.container} flex items-center justify-between gap-4 py-3`}>
           <Link href={homeHref} className="min-w-0 shrink overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -330,7 +249,11 @@ export function PublicHeader({
               className="h-14 w-auto object-contain object-left md:h-16 lg:h-[4.75rem]"
             />
           </Link>
-          <HeaderLeaderboardRotator ads={ads} isEnglish={isEnglish} intervalMs={3000} />
+          <HeaderLeaderboardRotator
+            ads={leaderboardAds}
+            isEnglish={isEnglish}
+            intervalMs={3000}
+          />
         </div>
       </header>
 

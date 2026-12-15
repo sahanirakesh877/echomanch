@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { Clock } from "lucide-react";
 import type { HomeDisplayMode } from "@prisma/client";
@@ -99,12 +100,13 @@ export function HomeSpotlightSection({
             : article.createdAt,
           lang
         );
+        const adsAfterArticle = spotlightAds.filter(
+          (ad) => (ad.showAfterArticle ?? 1) === index + 1
+        );
 
         return (
-          <article
-            key={article.id}
-            className="border-b border-gray-200 py-7 first:pt-2 last:border-b-0 sm:py-9"
-          >
+          <Fragment key={article.id}>
+            <article className="border-b border-gray-200 py-7 first:pt-2 last:border-b-0 sm:py-9">
             {/* Title is the only text link — author/date stay selectable & unlinked */}
             <div className="mx-auto max-w-[920px] px-5 sm:px-10 lg:px-16 xl:px-20">
               <h2
@@ -130,9 +132,6 @@ export function HomeSpotlightSection({
               />
             </div>
 
-            {/* Nepali portal pattern: heading first, then full-width ad */}
-            {index === 0 ? <HomeFullWidthAd lang={lang} ads={spotlightAds} /> : null}
-
             {withMedia && image ? (
               <Link href={href} className="group block" aria-label={title}>
                 <div className="relative mx-auto mt-6 aspect-[16/9] w-full overflow-hidden bg-gray-200 sm:mt-8">
@@ -154,7 +153,11 @@ export function HomeSpotlightSection({
                 {excerpt}
               </p>
             ) : null}
-          </article>
+            </article>
+            {adsAfterArticle.length > 0 ? (
+              <HomeFullWidthAd lang={lang} ads={adsAfterArticle} />
+            ) : null}
+          </Fragment>
         );
       })}
     </section>

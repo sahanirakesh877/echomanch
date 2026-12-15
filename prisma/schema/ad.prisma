@@ -1,10 +1,12 @@
 enum AdSlot {
+  /** Full-width, natural-height banner above the site header. */
+  MAIN_TOP
   HEADER_LEADERBOARD
   SIDEBAR_TOP
   SIDEBAR_BOTTOM
   IN_ARTICLE
   STICKY_FOOTER
-  /** Full-width banner under homepage spotlight heading (~970×90). */
+  /** Homepage banner inserted after a selected expanded spotlight article (~970×90). */
   HOME_SPOTLIGHT
 }
 
@@ -22,8 +24,10 @@ model Ad {
   showOnArticle  Boolean @default(true)
   /** Sidebar: show on category & tag listing pages. */
   showOnCategory Boolean @default(true)
-  /** Lower numbers show first within the same slot (rotating leaderboard order). */
+  /** Lower numbers show first within the same placement. */
   sortOrder   Int      @default(0)
+  /** Home spotlight ads are inserted after this many expanded homepage articles. */
+  showAfterArticle Int @default(1)
   clicks      Int      @default(0)
   impressions Int      @default(0)
   createdAt   DateTime @default(now())

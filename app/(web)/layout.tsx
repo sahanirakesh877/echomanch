@@ -34,6 +34,10 @@ export default async function WebLayout({ children }: { children: React.ReactNod
   }));
   const navbarCategories = categories.filter((category) => category.showInNavbar);
 
+  const mainTopAds = ads
+    .filter((a) => a.slot === "MAIN_TOP" && a.isActive !== false)
+    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+
   const leaderboardAds = ads
     .filter((a) => a.slot === "HEADER_LEADERBOARD" && a.isActive !== false)
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
@@ -45,8 +49,12 @@ export default async function WebLayout({ children }: { children: React.ReactNod
   return (
     <div className="flex min-h-screen flex-col bg-white font-sans text-gray-900">
       <SkipToContent />
-      <Suspense fallback={<div className="h-28" style={{ backgroundColor: PORTAL.brand }} />}>
-        <PublicHeader leaderboardAds={leaderboardAds} categories={categories} />
+      <Suspense fallback={null}>
+        <PublicHeader
+          mainTopAds={mainTopAds}
+          leaderboardAds={leaderboardAds}
+          categories={categories}
+        />
       </Suspense>
       <Suspense fallback={null}>
         <RatesBreakingBar items={breaking} lang={lang} />

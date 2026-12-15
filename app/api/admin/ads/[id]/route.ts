@@ -58,6 +58,11 @@ export async function PATCH(
         ...(body.sortOrder !== undefined &&
           typeof body.sortOrder === "number" &&
           Number.isFinite(body.sortOrder) && { sortOrder: Math.trunc(body.sortOrder) }),
+        ...(body.showAfterArticle !== undefined &&
+          typeof body.showAfterArticle === "number" &&
+          Number.isFinite(body.showAfterArticle) && {
+            showAfterArticle: Math.max(1, Math.trunc(body.showAfterArticle)),
+          }),
       },
     });
 

@@ -21,10 +21,11 @@ export function slotUsesPageSurfaces(slot: AdSlot | string): boolean {
   );
 }
 
-/** Filter ads for a page surface. Header / sticky / home spotlight ignore surface flags. */
+/** Filter ads for a page surface. Main top / header / sticky / home spotlight ignore surface flags. */
 export function adMatchesSurface(ad: AdWithSurfaces, surface: AdSurface): boolean {
   const slot = ad.slot;
 
+  if (slot === AdSlot.MAIN_TOP || slot === "MAIN_TOP") return true;
   if (slot === AdSlot.HEADER_LEADERBOARD || slot === "HEADER_LEADERBOARD") return true;
   if (slot === AdSlot.STICKY_FOOTER || slot === "STICKY_FOOTER") return true;
   if (slot === AdSlot.HOME_SPOTLIGHT || slot === "HOME_SPOTLIGHT") {
@@ -55,6 +56,8 @@ export function defaultSurfacesForSlot(slot: AdSlot | string): {
   if (
     slot === AdSlot.HEADER_LEADERBOARD ||
     slot === "HEADER_LEADERBOARD" ||
+    slot === AdSlot.MAIN_TOP ||
+    slot === "MAIN_TOP" ||
     slot === AdSlot.STICKY_FOOTER ||
     slot === "STICKY_FOOTER"
   ) {
@@ -65,10 +68,11 @@ export function defaultSurfacesForSlot(slot: AdSlot | string): {
 }
 
 export const SLOT_WHERE: Record<AdSlot, string> = {
-  HEADER_LEADERBOARD: "Every page (top banner)",
+  MAIN_TOP: "Every page (HD banner in site container above header)",
+  HEADER_LEADERBOARD: "Every page (beside logo)",
   SIDEBAR_TOP: "Sidebar · choose pages below",
   SIDEBAR_BOTTOM: "Sidebar · choose pages below",
   IN_ARTICLE: "Article detail page only",
   STICKY_FOOTER: "Every page (bottom bar)",
-  HOME_SPOTLIGHT: "Home page only (under spotlight)",
+  HOME_SPOTLIGHT: "Home page only (after selected spotlight article)",
 };

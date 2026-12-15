@@ -8,6 +8,7 @@ export type HomeSpotlightAd = AdUnitData & {
   slot?: string;
   isActive?: boolean;
   sortOrder?: number;
+  showAfterArticle?: number;
 };
 
 type HomeFullWidthAdProps = {
@@ -17,7 +18,7 @@ type HomeFullWidthAdProps = {
 };
 
 /**
- * Full-width banner under homepage spotlight heading (~970×90).
+ * Full-width banner inserted after the selected homepage spotlight article (~970×90).
  * Controlled from dashboard via AdSlot.HOME_SPOTLIGHT.
  */
 export function HomeFullWidthAd({
@@ -32,6 +33,7 @@ export function HomeFullWidthAd({
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
     .map((a) => ({
       ...a,
+      originalImageUrl: a.imageUrl,
       imageUrl: a.imageUrl ? optimizeAdImageUrl(a.imageUrl, "leaderboard") : a.imageUrl,
     }));
 
@@ -55,6 +57,7 @@ export function HomeFullWidthAd({
         <div className="w-full overflow-hidden" style={{ aspectRatio: "970 / 90" }}>
           <AdUnit
             ad={current}
+            fallbackImageUrl={current.originalImageUrl}
             path="/"
             className="h-full w-full"
             imageClassName="h-full w-full object-contain object-center"
@@ -77,6 +80,7 @@ export function HomeFullWidthAd({
               >
                 <AdUnit
                   ad={ad}
+                  fallbackImageUrl={ad.originalImageUrl}
                   path="/"
                   className="h-full w-full"
                   imageClassName="h-full w-full object-contain object-center"
