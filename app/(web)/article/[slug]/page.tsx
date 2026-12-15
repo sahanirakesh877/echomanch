@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { ArticleStatus, ArticleType, AdSlot, LanguageEdition } from "@prisma/client";
 import { formatTimeAgo } from "@/lib/nepaliDate";
 import { ArticleBodyClient } from "@/components/web/ArticleBodyClient";
+import { ArticleShareBar } from "@/components/web/ArticleShareBar";
 import { CommentsSection } from "@/components/web/CommentsSection";
 import { ArticleViewTracker } from "@/components/portal/ArticleViewTracker";
 import { ArticleAdSlot } from "@/components/portal/ArticleAdSlot";
@@ -259,26 +260,33 @@ export default async function ArticleDetailPage({ params, searchParams }: Articl
                 {articleTitle}
               </h1>
 
-              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-gray-500 sm:text-xs">
-                <Link
-                  href={`/author/${article.author.id}${langQuery}`}
-                  className="font-semibold hover:underline"
-                  style={{ color: PORTAL.brand }}
-                >
-                  {authorName}
-                </Link>
-                <span className="text-gray-300" aria-hidden>
-                  ·
-                </span>
-                <time dateTime={publishedAt.toISOString()}>
-                  {formatTimeAgo(publishedAt, lang)}
-                </time>
-                <span className="text-gray-300" aria-hidden>
-                  ·
-                </span>
-                <span>
-                  {article.views.toLocaleString()} {isEnglish ? "views" : "पढिएको"}
-                </span>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-gray-500 sm:text-xs">
+                  <Link
+                    href={`/author/${article.author.id}${langQuery}`}
+                    className="font-semibold hover:underline"
+                    style={{ color: PORTAL.brand }}
+                  >
+                    {authorName}
+                  </Link>
+                  <span className="text-gray-300" aria-hidden>
+                    ·
+                  </span>
+                  <time dateTime={publishedAt.toISOString()}>
+                    {formatTimeAgo(publishedAt, lang)}
+                  </time>
+                  <span className="text-gray-300" aria-hidden>
+                    ·
+                  </span>
+                  <span>
+                    {article.views.toLocaleString()} {isEnglish ? "views" : "पढिएको"}
+                  </span>
+                </div>
+                <ArticleShareBar
+                  title={articleTitle}
+                  shareUrl={shareUrl}
+                  isEnglish={isEnglish}
+                />
               </div>
 
               {articleExcerpt ? (
@@ -321,9 +329,7 @@ export default async function ArticleDetailPage({ params, searchParams }: Articl
             ) : null}
 
             <ArticleBodyClient
-              title={articleTitle}
               content={articleBody}
-              shareUrl={shareUrl}
               isEnglish={isEnglish}
             />
 

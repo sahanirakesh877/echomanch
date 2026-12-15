@@ -7,7 +7,7 @@ import { resolveLanguageEdition } from "@/lib/language";
 import { editionAlternates, pageTitle, requestHost } from "@/lib/seo";
 import { PortalContainer } from "@/components/portal/SectionHeader";
 import { PORTAL } from "@/constants/portal";
-import { getRashiBySlug, RASHI_LETTERS } from "@/lib/rashifal";
+import { getRashiBySlug } from "@/lib/rashifal";
 import { loadRashifalList } from "@/lib/rashifal-server";
 import { RashiPeriodTabs } from "@/components/portal/RashiPeriodTabs";
 
@@ -52,8 +52,6 @@ export default async function RashiDetailPage({ params, searchParams }: PageProp
   const prev = index > 0 ? list[index - 1] : list[list.length - 1];
   const next = index >= 0 && index < list.length - 1 ? list[index + 1] : list[0];
 
-  const letters = RASHI_LETTERS[rashi.name] || "";
-
   const meta = [
     { label: isEnglish ? "Lucky number" : "शुभ अङ्क", value: rashi.luckyNumber },
     { label: isEnglish ? "Lucky color" : "शुभ रङ्ग", value: rashi.luckyColor },
@@ -62,9 +60,9 @@ export default async function RashiDetailPage({ params, searchParams }: PageProp
   ];
 
   return (
-    <main className="w-full bg-white pb-14 text-gray-900">
-      <PortalContainer className="py-6 sm:py-8">
-        <nav className="mb-5 flex flex-wrap items-center gap-1.5 text-[12px] text-gray-400">
+    <main className="w-full bg-[#f7f9fc] pb-12 text-gray-900">
+      <PortalContainer className="py-5 sm:py-7">
+        <nav className="mb-4 flex flex-wrap items-center gap-1.5 text-[12px] text-gray-500">
           <Link href={`/${langQ}`} className="hover:underline" style={{ color: PORTAL.brand }}>
             {isEnglish ? "Home" : "गृह"}
           </Link>
@@ -82,104 +80,84 @@ export default async function RashiDetailPage({ params, searchParams }: PageProp
           </span>
         </nav>
 
-        <header className="mb-6 max-w-3xl">
-          <div className="mb-3 flex items-center gap-2.5">
-            <p
-              className="shrink-0 text-[11px] font-bold uppercase tracking-[0.14em]"
-              style={{ color: PORTAL.accent }}
-            >
-              {isEnglish ? "Horoscope" : "राशिफल"}
-            </p>
-            <div
-              className="h-px min-w-4 flex-1 max-w-[3.5rem]"
-              style={{ backgroundColor: PORTAL.accent, opacity: 0.4 }}
-            />
-          </div>
-
-          <div className="flex items-start gap-4 sm:gap-5">
+        <header className="max-w-4xl overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+          <div className="flex items-center gap-4 p-5 sm:gap-5 sm:p-7">
             <span
-              className="text-5xl leading-none sm:text-6xl"
+              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-4xl sm:h-[4.5rem] sm:w-[4.5rem] sm:text-5xl"
               style={{ color: PORTAL.brand }}
               aria-hidden
             >
               {rashi.symbol}
             </span>
-            <div className="min-w-0 pt-1">
-              <h1
-                className="text-3xl font-extrabold tracking-tight sm:text-4xl"
-                style={{ color: PORTAL.brand }}
-              >
+            <div className="min-w-0">
+              <p className="mb-1 text-xs font-semibold text-gray-500">
+                {isEnglish ? "Your horoscope" : "आजको राशिफल"}
+              </p>
+              <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
                 {isEnglish ? rashi.enName : `${rashi.name} राशि`}
               </h1>
-              <p className="mt-1 text-[13px] leading-snug text-gray-500 sm:text-sm">
+              <p className="mt-1 text-sm text-gray-500">
                 {isEnglish ? rashi.name : rashi.enName}
-                <span className="mx-1.5 text-gray-300">·</span>
+                <span className="mx-1.5 text-gray-300" aria-hidden>·</span>
                 {rashi.rashiSwami}
-                <span className="mx-1.5 text-gray-300">·</span>
+                <span className="mx-1.5 text-gray-300" aria-hidden>·</span>
                 {rashi.element}
               </p>
-              {letters ? (
-                <p className="mt-2 max-w-xl text-[12px] leading-snug text-gray-400 sm:text-[13px]">
-                  {letters}
-                </p>
-              ) : null}
             </div>
           </div>
-
-          <div className="mt-5 flex items-center justify-between gap-3 text-xs font-bold">
+          <div className="flex items-center justify-between border-t border-gray-100 px-4 py-2.5 sm:px-6">
             <Link
               href={`/rashifal/${prev.slug}${langQ}`}
-              className="inline-flex items-center gap-0.5 hover:underline"
-              style={{ color: PORTAL.brand }}
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
+              aria-label={isEnglish ? `Previous sign: ${prev.enName}` : `अघिल्लो राशि: ${prev.name}`}
             >
-              <ChevronLeft className="h-3.5 w-3.5" />
+              <ChevronLeft className="h-4 w-4" />
               {isEnglish ? prev.enName : prev.name}
             </Link>
             <Link
               href={`/rashifal/${next.slug}${langQ}`}
-              className="inline-flex items-center gap-0.5 hover:underline"
-              style={{ color: PORTAL.brand }}
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
+              aria-label={isEnglish ? `Next sign: ${next.enName}` : `अर्को राशि: ${next.name}`}
             >
               {isEnglish ? next.enName : next.name}
-              <ChevronRight className="h-3.5 w-3.5" />
+              <ChevronRight className="h-4 w-4" />
             </Link>
           </div>
         </header>
 
-        <dl className="mb-8 grid max-w-3xl grid-cols-2 gap-x-6 gap-y-4 border-y border-gray-100 py-4 sm:grid-cols-4 sm:gap-y-0">
-          {meta.map((item, i) => (
+        <dl className="mt-4 grid max-w-4xl grid-cols-2 gap-2 sm:grid-cols-4">
+          {meta.map((item) => (
             <div
               key={item.label}
-              className={
-                i > 0 ? "sm:border-l sm:border-[rgba(196,30,58,0.55)] sm:pl-5" : undefined
-              }
+              className="rounded-xl border border-gray-200 bg-white px-3.5 py-3 shadow-sm sm:px-4"
             >
-              <dt
-                className="text-[10px] font-bold uppercase tracking-[0.12em]"
-                style={{ color: PORTAL.accent }}
-              >
-                {item.label}
-              </dt>
-              <dd className="mt-1 text-sm font-semibold leading-snug" style={{ color: PORTAL.brand }}>
+              <dt className="text-[11px] font-medium text-gray-500">{item.label}</dt>
+              <dd className="mt-1 text-sm font-semibold leading-snug text-gray-900">
                 {item.value}
               </dd>
             </div>
           ))}
         </dl>
 
-        <div className="max-w-3xl">
+        <section className="mt-4 max-w-4xl rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+          <div className="mb-4">
+            <h2 className="text-base font-bold text-gray-900 sm:text-lg">
+              {isEnglish ? "Your forecast" : "तपाईंको राशिफल"}
+            </h2>
+            <p className="mt-0.5 text-xs text-gray-500">
+              {isEnglish
+                ? "Choose a period to read your forecast."
+                : "अवधि छानेर आफ्नो राशिफल पढ्नुहोस्।"}
+            </p>
+          </div>
           <RashiPeriodTabs rashi={rashi} isEnglish={isEnglish} />
-        </div>
+        </section>
 
-        <section className="mt-12 max-w-4xl pt-8" style={{ borderTop: `1px solid ${PORTAL.rule}` }}>
-          <div className="mb-4 flex items-center gap-3">
-            <h2 className="shrink-0 text-sm font-extrabold" style={{ color: PORTAL.brand }}>
+        <section className="mt-7 max-w-4xl">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="text-sm font-bold text-gray-900">
               {isEnglish ? "All rashis" : "सबै राशि"}
             </h2>
-            <div
-              className="h-px min-w-4 flex-1"
-              style={{ backgroundColor: PORTAL.accent, opacity: 0.35 }}
-            />
             <Link
               href={`/rashifal${langQ}`}
               className="shrink-0 text-xs font-bold hover:underline"
@@ -189,35 +167,29 @@ export default async function RashiDetailPage({ params, searchParams }: PageProp
             </Link>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6 sm:gap-3">
+          <div className="flex gap-2 overflow-x-auto pb-1">
             {list.map((r) => {
               const active = r.slug === rashi.slug;
               return (
                 <Link
                   key={r.slug}
                   href={`/rashifal/${r.slug}${langQ}`}
-                  className="flex flex-col items-center px-1.5 py-3 text-center transition-colors hover:bg-gray-50"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-2 text-xs transition-colors"
                   style={{
-                    backgroundColor: active ? "rgba(25, 87, 166, 0.06)" : undefined,
+                    borderColor: active ? PORTAL.brand : "#e5e7eb",
+                    backgroundColor: active ? "#eff6ff" : "white",
+                    color: active ? PORTAL.brand : "#4b5563",
                   }}
                   aria-current={active ? "page" : undefined}
                 >
                   <span
-                    className="mb-1 text-2xl leading-none sm:text-[1.75rem]"
-                    style={{ color: PORTAL.brand }}
+                    className="text-base leading-none"
+                    style={{ color: active ? PORTAL.brand : PORTAL.muted }}
                     aria-hidden
                   >
                     {r.symbol}
                   </span>
-                  <span
-                    className="text-[11px] leading-tight sm:text-xs"
-                    style={{
-                      color: active ? PORTAL.brand : PORTAL.muted,
-                      fontWeight: active ? 700 : 500,
-                    }}
-                  >
-                    {isEnglish ? r.enName : r.name}
-                  </span>
+                  <span className="font-medium">{isEnglish ? r.enName : r.name}</span>
                 </Link>
               );
             })}

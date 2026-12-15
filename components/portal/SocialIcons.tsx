@@ -69,3 +69,11 @@ export function WhatsAppIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function MessengerIcon(props: IconProps) {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="M12.002 2C6.478 2 2 6.145 2 11.252c0 2.91 1.454 5.512 3.73 7.17V22l3.407-1.87c.91.252 1.874.386 2.865.386 5.523 0 10.001-4.145 10.001-9.252S17.525 2 12.002 2Zm1.026 12.454-2.55-2.72-4.975 2.72 5.475-5.81 2.613 2.72 4.912-2.72-5.475 5.81Z" />
+    </svg>
+  );
+}

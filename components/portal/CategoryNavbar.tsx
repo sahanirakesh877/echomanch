@@ -134,6 +134,10 @@ export function CategoryNavbar({ categories = [] }: CategoryNavbarProps) {
     const qs = params.toString();
     const path = qs ? `${pathname}?${qs}` : pathname;
     const href = editionPathHref(path, target, hostname);
+    if (target === "en") {
+      window.open(href, "_blank", "noopener,noreferrer");
+      return;
+    }
     if (href.startsWith("http")) {
       window.location.href = href;
       return;

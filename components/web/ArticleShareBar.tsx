@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Link2, Printer, Share2 } from "lucide-react";
+import { Check, Link2, Share2 } from "lucide-react";
 import {
   FacebookIcon,
   InstagramIcon,
+  MessengerIcon,
   TwitterIcon,
   WhatsAppIcon,
 } from "@/components/portal/SocialIcons";
@@ -16,11 +17,9 @@ type ArticleShareBarProps = {
   isEnglish?: boolean;
 };
 
-/** Match lucide default visual weight — same box for every icon. */
-const ICON_SIZE = 16;
-
+const ICON_SIZE = 18;
 const btnClass =
-  "inline-flex items-center justify-center p-0.5 text-gray-500 transition-colors hover:text-gray-900";
+  "inline-flex h-[26px] w-[26px] items-center justify-center rounded-full border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
 
 export function ArticleShareBar({
   title,
@@ -66,13 +65,13 @@ export function ArticleShareBar({
   const encodedTitle = encodeURIComponent(title);
 
   return (
-    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0">
-      <span className="text-[11px] leading-none text-gray-400">
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className="mr-0.5 text-[11px] font-semibold leading-none text-gray-500">
         {isEnglish ? "Share" : "सेयर"}
       </span>
 
       <div
-        className="flex items-center gap-1"
+        className="flex flex-wrap items-center gap-1.5"
         role="group"
         aria-label={isEnglish ? "Share article" : "समाचार सेयर गर्नुहोस्"}
       >
@@ -80,7 +79,7 @@ export function ArticleShareBar({
           <button
             type="button"
             onClick={handleNativeShare}
-            className={`${btnClass} hover:text-[#1957A6]`}
+            className={`${btnClass} border-blue-100 bg-blue-50 text-[#0C4EA0] hover:bg-blue-100`}
             title={isEnglish ? "Share" : "सेयर"}
             aria-label={isEnglish ? "Share" : "सेयर"}
           >
@@ -92,7 +91,7 @@ export function ArticleShareBar({
           href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
           target="_blank"
           rel="noreferrer"
-          className={`${btnClass} hover:text-[#1877F2]`}
+          className={`${btnClass} border-blue-100 bg-blue-50 text-[#1877F2] hover:bg-blue-100`}
           title="Facebook"
           aria-label="Facebook"
         >
@@ -100,26 +99,36 @@ export function ArticleShareBar({
         </a>
 
         <a
+          href={`https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`}
+          target="_blank"
+          rel="noreferrer"
+          className={`${btnClass} border-gray-200 bg-gray-100 text-black hover:bg-gray-200`}
+          title="X"
+          aria-label="X"
+        >
+          <TwitterIcon size={ICON_SIZE} />
+        </a>
+
+        <a
           href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`${title} ${shareUrl}`)}`}
           target="_blank"
           rel="noreferrer"
-          className={`${btnClass} hover:text-[#25D366]`}
+          className={`${btnClass} border-green-100 bg-green-50 text-[#18A94A] hover:bg-green-100`}
           title="WhatsApp"
           aria-label="WhatsApp"
         >
           <WhatsAppIcon size={ICON_SIZE} />
         </a>
 
-        <a
-          href={`https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`}
-          target="_blank"
-          rel="noreferrer"
-          className={btnClass}
-          title="X"
-          aria-label="X"
+        <button
+          type="button"
+          onClick={() => copyLink(isEnglish ? "Link copied for Messenger" : "मेसेन्जरका लागि लिङ्क कपी भयो")}
+          className={`${btnClass} border-sky-100 bg-sky-50 text-[#0084FF] hover:bg-sky-100`}
+          title={isEnglish ? "Copy link to share in Messenger" : "मेसेन्जरमा सेयर गर्न लिङ्क कपी गर्नुहोस्"}
+          aria-label={isEnglish ? "Copy link to share in Messenger" : "मेसेन्जरमा सेयर गर्न लिङ्क कपी गर्नुहोस्"}
         >
-          <TwitterIcon size={ICON_SIZE} />
-        </a>
+          <MessengerIcon size={ICON_SIZE} />
+        </button>
 
         <button
           type="button"
@@ -130,7 +139,7 @@ export function ArticleShareBar({
                 : "इन्स्टाग्रामका लागि लिङ्क कपी भयो"
             )
           }
-          className={`${btnClass} hover:text-[#E4405F]`}
+          className={`${btnClass} border-pink-100 bg-pink-50 text-[#C13584] hover:bg-pink-100`}
           title={
             isEnglish ? "Copy link for Instagram" : "इन्स्टाग्रामका लागि लिङ्क कपी"
           }
@@ -144,7 +153,7 @@ export function ArticleShareBar({
         <button
           type="button"
           onClick={() => copyLink(isEnglish ? "Link copied" : "लिङ्क कपी भयो")}
-          className={`${btnClass} ${copied ? "text-[#1957A6]" : ""}`}
+          className={`${btnClass} ${copied ? "border-blue-100 bg-blue-50 text-[#0C4EA0]" : "border-gray-200 bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
           title={
             copied
               ? isEnglish
@@ -163,15 +172,6 @@ export function ArticleShareBar({
           )}
         </button>
 
-        <button
-          type="button"
-          onClick={() => typeof window !== "undefined" && window.print()}
-          className={btnClass}
-          title={isEnglish ? "Print" : "प्रिन्ट"}
-          aria-label={isEnglish ? "Print" : "प्रिन्ट"}
-        >
-          <Printer size={ICON_SIZE} strokeWidth={2} />
-        </button>
       </div>
 
       {hint ? (

@@ -1,14 +1,11 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { ArticleShareBar } from "@/components/web/ArticleShareBar";
 import { PORTAL } from "@/constants/portal";
 
 interface ArticleBodyClientProps {
-  title: string;
   /** Pre-sanitized HTML from the server. */
   content: string;
-  shareUrl: string;
   isEnglish?: boolean;
 }
 
@@ -17,9 +14,7 @@ function stripHtml(html: string) {
 }
 
 export function ArticleBodyClient({
-  title,
   content,
-  shareUrl,
   isEnglish = false,
 }: ArticleBodyClientProps) {
   const [fontSizeClass, setFontSizeClass] = useState("text-[17px] sm:text-lg");
@@ -73,7 +68,6 @@ export function ArticleBodyClient({
           </div>
         </div>
 
-        <ArticleShareBar title={title} shareUrl={shareUrl} isEnglish={isEnglish} />
       </div>
 
       <div
