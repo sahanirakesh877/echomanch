@@ -150,7 +150,7 @@ export function HomeSpotlightSection({
             ) : null}
 
             {withMedia && excerpt ? (
-              <p className="mx-auto mt-4 max-w-[920px] px-5 text-center text-sm leading-relaxed text-gray-600 sm:mt-5 sm:px-10 sm:text-base lg:px-16">
+              <p className="mx-auto mt-4 max-w-[1200px] px-5 text-center text-sm leading-relaxed text-gray-600 sm:mt-5 sm:px-10 sm:text-base lg:px-16">
                 {excerpt}
               </p>
             ) : null}
